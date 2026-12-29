@@ -30,13 +30,7 @@ jobs:
       - run: |
           mkdir -p ancien
           [ ! -d vieux ] || mv vieux/base/jaquettes.json ancien/
-          # Sur un simple envoi de code : jaquettes et fiches reprises telles quelles, seul l'assemblage est refait.
-          if [ "${{ github.event_name }}" = push ]; then
-            mkdir -p base rapport
-            mv ancien/jaquettes.json base/; cp vieux/base/textes.json base/; cp vieux/rapport/base.txt rapport/
-          else
-            pip install -q numpy && python outils/base.py liste
-          fi
+          pip install -q numpy && python outils/base.py liste
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
@@ -59,8 +53,8 @@ jobs:
         with: { name: 'part-${{ matrix.k }}', path: ancien, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
       - run: mkdir -p base && [ ! -d ancien/essai ] || mv ancien/essai base/essai
       - run: |
-          [ "${{ github.event_name }}" = push ] || pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
-          if [ "${{ github.event_name }}" = push ]; then mv ancien/part-${{ matrix.k }}.npz base/; else python outils/base.py calcul ${{ matrix.k }} 16; fi
+          pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
+          python outils/base.py calcul ${{ matrix.k }} 16
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.k }}

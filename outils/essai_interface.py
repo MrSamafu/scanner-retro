@@ -61,7 +61,7 @@ with sync_playwright() as p:
         g.set_input_files('#file', f)
         g.wait_for_selector('#liste:not([hidden])', timeout=60000)
         N = g.eval_on_selector_all('.res', 'e=>e.map(x=>x.querySelector("b").textContent+" | "+x.querySelector("small").textContent)')
-        bon = [nom + ' | ' in x and plat in x for x in N]
+        bon = [nom + ' | ' in x and any(p in x for p in plat) for x in N]
         un += bon[0]
         cinq += any(bon)
         dit(nom, plat, '->', g.inner_text('#liste h1'), N[:3])
@@ -92,6 +92,22 @@ with sync_playwright() as p:
                 g.evaluate('retour()')
         g.click('#liste [data-v]')
     dit('plusieurs objets : trouves', v, 'sur', t, ', affiches', n_)
+    t = v = n_ = 0
+    for n, (f, K) in enumerate(json.load(open('base/interface/boites.json'))):
+        g.set_input_files('#file', f)
+        g.wait_for_selector('#liste:not([hidden])', timeout=60000)
+        g.wait_for_function("analyse.reste === 0", timeout=120000)
+        N = g.eval_on_selector_all('.res[data-z] b', 'e=>e.map(x=>x.textContent)') + g.eval_on_selector_all('.res[data-i] b', 'e=>e.slice(0,1).map(x=>x.textContent)')
+        import base as B_
+        S = {B_.norme(x) for x in N}
+        t += len(K)
+        v += len(S & set(K))
+        n_ += len(S)
+        dit('boites', K, '->', N)
+        if n == 0:
+            g.screenshot(path='rapport/8-boites.png', full_page=True)
+        g.click('#liste [data-v]')
+    dit('plusieurs boites : trouvees', v, 'sur', t, ', affichees', n_)
     dit('jeux : premier', un, 'dans la liste', cinq, 'sur', len(B))
     # Ajout d'un objet personnel, puis retrouvaille apres redemarrage.
     g.set_input_files('#file', L[0][0])

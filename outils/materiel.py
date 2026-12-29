@@ -22,7 +22,7 @@ import urllib.request
 import numpy as np
 import onnxruntime as ort
 from huggingface_hub import hf_hub_download
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 from transformers import AutoTokenizer
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -144,7 +144,7 @@ def photos(i):
     return r if len(r) <= MAXI else [r[int(k * len(r) / MAXI)] for k in range(MAXI)]
 
 
-MAXI = 32
+MAXI = 45
 
 
 def cherche(it, q, i):
@@ -325,22 +325,60 @@ for i in set(Y.tolist()):
         garde[k[np.argsort(sim[k])[:len(k) // 7]]] = False
 app = ~essai & garde
 dit(int((~garde).sum()), 'photos ecartees de l\'apprentissage')
+# Chaque photo d'apprentissage revient deux fois, recadree, eclairee et inclinee autrement : plus proche d'un vrai telephone.
+alea = random.Random(11)
+
+
+def variante(f):
+    im = Image.open(f).convert('RGB')
+    w, h = im.size
+    if alea.random() < .5:  # objet plus petit, sur un fond
+        k = alea.uniform(1.15, 1.7)
+        fond = Image.effect_noise((8, 8), 60).resize((int(w * k), int(h * k)), Image.BICUBIC).convert('RGB')
+        fond = Image.blend(fond, Image.new('RGB', fond.size, tuple(alea.randrange(50, 235) for _ in range(3))), .75)
+        fond.paste(im, (int((fond.width - w) * alea.random()), int((fond.height - h) * alea.random())))
+        im = fond
+    else:
+        k = alea.uniform(.72, .95)
+        x, y = int(w * (1 - k) * alea.random()), int(h * (1 - k) * alea.random())
+        im = im.crop((x, y, x + int(w * k), y + int(h * k)))
+    im = im.rotate(alea.uniform(-14, 14), Image.BICUBIC, fillcolor=(127, 127, 127))
+    im = ImageEnhance.Brightness(im).enhance(alea.uniform(.55, 1.3))
+    im = ImageEnhance.Color(im).enhance(alea.uniform(.6, 1.3))
+    return im.filter(ImageFilter.GaussianBlur(alea.uniform(0, 1.6)))
+
+
+def variantes(L):
+    return np.concatenate([m.images([variante(x[2]) for x in L[a:a + 200]]) for a in range(0, len(L), 200)])
+
+
+VA = [variantes(P) for _ in range(2)]
+# Epreuve plus dure : les photos de test, degradees de la meme facon, jamais vues a l'apprentissage.
+VE = VA[0][essai]
+
+
+def empile(masque):
+    return np.concatenate([V[masque]] + [v[masque] for v in VA]), np.concatenate([Y[masque]] * 3)
+
+
 mi = V[app].mean(0)
+XA, YA = empile(app)
 X = V - mi  # centre : sans cela, quelques objets « attirent » toutes les photos
 res = {}
-for b in (.5, .7, .85):
+for b in (.5, .7):
     W0 = poids(T, V, app, b)
     r = mesure(X[essai] @ W0.T, Y[essai])
     dit(f'photos {b:.2f} sans ajustement : top1 {r[0]:.0%} top5 {r[1]:.0%}')
-    res[b, 0] = (sum(r), W0)
-    for lam in (1e-6, 3e-6, 1e-5, 3e-5):
-        W = affine(W0, X[app], Y[app], lam)
-        r = mesure(X[essai] @ W.T, Y[essai])
-        dit(f'             ajuste {lam} : top1 {r[0]:.0%} top5 {r[1]:.0%}')
-        res[b, lam] = (sum(r), W)
-b, lam = max(res, key=lambda k: res[k][0])
-W = res[b, lam][1]
-dit('CHOIX', b, lam, 'essai sur', int(essai.sum()), 'photos')
+    res[b, 0, 0] = (0, W0)
+    for lam in (1e-6, 1e-5):
+        for nv, xa, ya in ((0, X[app], Y[app]), (1, XA - mi, YA)):
+            W = affine(W0, xa, ya, lam)
+            r, d = mesure(X[essai] @ W.T, Y[essai]), mesure((VE - mi) @ W.T, Y[essai])
+            dit(f'   ajuste {lam} {"avec variantes" if nv else "sans variantes"} : photos {r[0]:.0%} {r[1]:.0%} | degradees {d[0]:.0%} {d[1]:.0%}')
+            res[b, lam, nv] = (sum(r) + sum(d), W)
+b, lam, nv = max(res, key=lambda k: res[k][0])
+W = res[b, lam, nv][1]
+dit('CHOIX', b, lam, nv, 'essai sur', int(essai.sum()), 'photos')
 S = X[essai] @ W.T
 # Echelle des probabilites : celle qui decrit le mieux les photos de test.
 nll = {}
@@ -454,7 +492,8 @@ tout = garde
 mi = V[tout].mean(0)
 W = poids(T, V, tout, b)
 if lam:
-    W = affine(W, V[tout] - mi, Y[tout], lam)
+    xa, ya = empile(tout) if nv else (V[tout], Y[tout])
+    W = affine(W, xa - mi, ya, lam)
 q = np.abs(W).max() / 127
 W8 = np.round(W / q).astype('i1')
 W8.tofile(os.path.join(WWW, 'materiel.bin'))
@@ -472,7 +511,7 @@ for i, c in enumerate(C):
     objets.append([c['type'], c['nom'], c['marque'], c['plat'], c['an'], c['info'], r])
 json.dump(dict(modele=nom, dim=int(W.shape[1]), pas=float(q), ech=ech, moy=m.m, ect=m.s, sortie=m.sortie, objets=objets,
                mi=[round(float(x), 5) for x in mi], biais=[round(float(x), 5) for x in -(W @ mi)], couleurs=[c[0] for c in COULEURS],
-               zones=dict(seuil=.6, sur=.8, recouvrement=.2),
+               zones=dict(seuil=.45, sur=.75, recouvrement=.2),
                cv={t: np.round(a - a.mean(0), 5).tolist() for t, a in CV.items()}),
           open(os.path.join(WWW, 'materiel.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 shutil.copyfile(m.f, os.path.join(WWW, 'materiel.onnx'))

@@ -166,6 +166,12 @@ function projette(v, t) {
   for (let i = 0; i < D; i++) { let s = 0; for (let k = 0; k < N; k++) s += (v[k] - JP[t * N + k]) * JP[o + i * N + k]; r[i] = s; }
   return uni(r);
 }
+// Plateforme d'un jeu. Une image Wikipedia vaut pour plusieurs : la plus vraisemblable d'apres la photo passe en tete.
+const ordre = new Map();
+function classe(i, v) {
+  const P = games.jeux[i][1]; if (!Array.isArray(P)) return;
+  const N = v.length; ordre.set(i, P.map(p => { let s = 0; const w = games.pv[p]; for (let k = 0; k < N; k++) s += (v[k] - JP[k]) * w[k]; return [s, p]; }).sort((a, b) => b[0] - a[0]).map(x => x[1]));
+}
 const cleT = t => t.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '');
 async function jaquettes(q, sv) {
   const V = [1, .93], T = 3 * 224 * 224, a = new Float32Array(T * V.length), D = games.dim, n = games.jeux.length;
@@ -175,7 +181,12 @@ async function jaquettes(q, sv) {
   for (let i = 0; i < n; i++) l.push([f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i], i]);
   l.sort((x, y) => y[0] - x[0]);
   const vu = new Set(), g = [];
-  for (const h of l) { const c = cleT(games.jeux[h[1]][0]) + games.jeux[h[1]][1]; if (!vu.has(c)) { vu.add(c); g.push(h); if (g.length === 8) break; } }
+  for (const h of l) {
+    const [t, p] = games.jeux[h[1]], c = cleT(t), P = Array.isArray(p) ? p : [p];
+    // Deja propose pour ces plateformes : inutile de le repeter.
+    if (P.every(x => vu.has(c + '|' + x))) continue;
+    P.forEach(x => vu.add(c + '|' + x)); classe(h[1], sv); g.push(h); if (g.length === 8) break;
+  }
   // Titres lus sur la boite, pour les jeux dont on n'a pas la jaquette.
   const pt = projette(sv, 1), t = [];
   for (let i = 0; i < games.textes.length; i++) t.push([scal(pt, 0, JT, i * D, D) / JN[2][i], i]);
@@ -256,7 +267,7 @@ async function parcours(A, q) {
         else if (g === 'J') {
           const p = projette(Float32Array.from(m.v), 0), D = games.dim; let b = -1, k = 0;
           for (let i = 0; i < games.jeux.length; i++) { const s = scal(p, 0, JS, i * D, D) / JN[1][i]; if (s > b) { b = s; k = i; } }
-          if (b >= games.sur) R.push({ g, p: b, x: k, f, z, n: 1, c: m.v });
+          if (b >= games.zone) { classe(k, m.v); R.push({ g, p: b, x: k, f, z, n: b >= games.sur ? 2 : 1, c: m.v }); }
         }
       }
     } catch { /* zone ignoree */ }
@@ -299,7 +310,7 @@ async function lance(b) {
 /* ---------- Resultats ---------- */
 const fmat = i => { const [g, nom, marque, plat, an, infos, r] = mat.objets[i]; return { type: g === 'C' ? 'Console' : 'Accessoire', nom, ed: marque, plat, an, infos, url: r?.[0], credit: r ? [r[2], r[3], 'Wikimedia Commons'].filter(Boolean).join(', ') : '', couleur: couleur(g) }; };
 const couleur = (g, v) => { const c = mat.cv[g].map((w, i) => [scal(v || analyse.c, 0, w, 0, w.length), i]).sort((a, b) => b[0] - a[0]); return mat.couleurs[c[0][1]]; };
-const jeu = (L, i) => { const [t, p, r, an, ed, dev, g, f] = L[i]; return { type: 'Jeu', nom: t, plat: games.plats[p], region: r, an, ed, dev, genre: g, url: f ? 'https://raw.githubusercontent.com/libretro-thumbnails/' + games.depots[p].replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(f) + '.png' : '' }; };
+const jeu = (L, i) => { const [t, p, r, an, ed, dev, g, f] = L[i]; const O = L === games.jeux && ordre.get(i) || [p].flat(), n = O.map(x => games.plats[x]); return { type: 'Jeu', nom: t, plat: n.length > 3 ? n.slice(0, 3).join(', ') + '…' : n.join(', '), aussi: n.length > 1 ? n.join(', ') : '', region: r, an, ed, dev, genre: g, url: f ? 'https://raw.githubusercontent.com/libretro-thumbnails/' + games.depots[p].replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(f) + '.png' : '', credit: '' }; };
 const info = x => typeof x.mat === 'number' ? fmat(x.mat) : typeof x === 'number' ? jeu(games.jeux, x) : typeof x.txt === 'number' ? jeu(games.textes, x.txt)
   : { type: x.type, nom: x.nom, plat: x.plat, an: x.an, infos: x.info, url: x.photo, id: x.id };
 const REG = { Europe: 'Europe', World: 'Monde', France: 'France', Germany: 'Allemagne', Spain: 'Espagne', Italy: 'Italie', 'United Kingdom': 'Royaume-Uni', Australia: 'Australie', USA: 'États-Unis', Japan: 'Japon' };
@@ -331,7 +342,7 @@ let zone = null;
 function fiche(R) {
   zone = R.z || zone;
   const o = info(R.x); if (o.couleur && R.c?.length) o.couleur = couleur(o.type === 'Console' ? 'C' : 'A', R.c);
-  const L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Couleur probable', o.couleur]].filter(l => l[1]);
+  const L = [['Type', o.type], ['Plateforme', o.aussi || o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Couleur probable', o.couleur]].filter(l => l[1]);
   $('fiche').innerHTML = `<h2>${esc(o.nom)}</h2><p><b>${avis(R)}</b></p>
   <div class="duo"><figure><img src="${vignette}" alt="Ta photo">Ta photo</figure><figure id="ref"><img alt="Référence"><span>Référence</span>${o.credit ? `<small style="display:block">${esc(o.credit)}</small>` : ''}</figure></div>
   <dl>${L.map(l => `<div><dt>${l[0]}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>${o.infos ? `<p class="note" style="white-space:pre-wrap">${esc(o.infos)}</p>` : ''}

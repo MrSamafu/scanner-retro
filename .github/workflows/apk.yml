@@ -68,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V=v0.3.${{ github.run_number }}
+          V=v0.4.${{ github.run_number }}
           NOTE="APK de test, Android 7 ou plus récent."
           if [ -f out/jetable ]; then NOTE="$NOTE Signé avec une clé provisoire : désinstaller la version précédente avant d'installer."; fi
           gh release create "$V" scanner-retro.apk --prerelease --target "$GITHUB_SHA" --title "Scanner rétro $V" --notes "$NOTE"
