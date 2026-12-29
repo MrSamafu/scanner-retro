@@ -1,0 +1,80 @@
+name: Base des jeux
+on:
+  push:
+    branches: [main]
+    paths: ['outils/base.py', '.github/workflows/base.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: base
+  cancel-in-progress: true
+jobs:
+  liste:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy && python outils/base.py liste
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with: { name: liste, path: "base\nrapport" }
+  calcul:
+    needs: liste
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      matrix:
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: liste }
+      - run: |
+          pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
+          python outils/base.py calcul ${{ matrix.k }} 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.k }}
+          path: |
+            base/part-${{ matrix.k }}.npz
+            base/essai
+  fusion:
+    needs: calcul
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: liste }
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, path: base, merge-multiple: true }
+      - name: Assemblage et mesure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
+          python outils/base.py fusion 2> >(tail -30 | tee rapport/base-erreur.txt >&2)
+          tar czf base-jeux.tgz www/jm.bin www/js.bin www/jt.bin www/jp.bin www/games.json base/interface
+          gh release view base > /dev/null 2>&1 || gh release create base --prerelease --title "Base des jeux" --notes "Empreintes utilisées pour fabriquer l'APK. Ce n'est pas l'appli."
+          gh release upload base base-jeux.tgz --clobber
+      - name: Rapport
+        if: always()
+        run: |
+          cd rapport
+          echo "commit $GITHUB_SHA ${{ job.status }}" > etat.txt
+          git init -q -b resultats-base
+          git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Rapport"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" resultats-base
+      - name: Relance de l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run apk.yml --ref main

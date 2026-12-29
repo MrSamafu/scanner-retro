@@ -2,7 +2,7 @@ name: APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths: ['www/**', 'src/**', 'res/**', 'AndroidManifest.xml', 'build.sh', 'outils/materiel.py', 'outils/catalogue.txt']
   workflow_dispatch:
 permissions:
   contents: write
