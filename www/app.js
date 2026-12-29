@@ -252,7 +252,7 @@ async function parcours(A, q) {
       const vu = Math.max(0, Math.min(img.width, c[0] + c[2]) - Math.max(0, c[0])) * Math.max(0, Math.min(img.height, c[1] + c[2]) - Math.max(0, c[1])) / c[2] ** 2;
       if (vu > .4) {
         const m = await materiel(z), i = m.p.indexOf(Math.max(...m.p)), g = mat.objets[i][0];
-        if ('CA'.includes(g)) R.push({ g, p: m.p[i], x: { mat: i }, f, z, n: 2, c: m.v });
+        if ('CA'.includes(g)) R.push({ g, p: m.p[i], x: { mat: i }, f, z, n: m.p[i] >= mat.zones.sur ? 2 : 1, c: m.v });
         else if (g === 'J') {
           const p = projette(Float32Array.from(m.v), 0), D = games.dim; let b = -1, k = 0;
           for (let i = 0; i < games.jeux.length; i++) { const s = scal(p, 0, JS, i * D, D) / JN[1][i]; if (s > b) { b = s; k = i; } }
@@ -273,7 +273,9 @@ async function parcours(A, q) {
 }
 function autres() {
   const A = analyse, d = $('autres'); if (!d || filtre !== 'T') return;
-  d.innerHTML = (A.autres.length ? '<h2>Aussi sur la photo</h2>' : '') + A.autres.map((r, i) => { const o = info(r.x); r.v ??= mini(r.z); return `<button class="res" data-z="${i}"><img src="${r.v}" alt="" width="48" height="48"><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') + (A.reste ? `<p>Recherche d’autres objets… ${9 - A.reste} sur 9</p>` : '');
+  // Vue d'ensemble indecise mais objets reperes un par un : ils passent en tete.
+  if (A.autres.length && (!hits[0] || hits[0].n < 2)) { d.parentNode.insertBefore(d, d.parentNode.querySelector('.res[data-i]')); $('liste').querySelector('h1').textContent = A.autres.length > 1 ? 'Plusieurs objets' : 'Trouvé'; const p = $('liste').querySelector('.note'); if (p) p.remove(); }
+  d.innerHTML = (A.autres.length ? `<h2>${hits[0]?.n === 2 ? 'Aussi sur la photo' : 'Sur la photo'}</h2>` : '') + A.autres.map((r, i) => { const o = info(r.x); r.v ??= mini(r.z); return `<button class="res" data-z="${i}"><img src="${r.v}" alt="" width="48" height="48"><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') + (A.reste ? `<p>Recherche d’autres objets… ${9 - A.reste} sur 9</p>` : '');
 }
 function mini(q) { // vignette redressee, pour l'affichage
   const o = new Float32Array(3 * 224 * 224); redresse(q, o, 0);

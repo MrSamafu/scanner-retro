@@ -5,6 +5,7 @@ combinee a des photos Wikimedia Commons quand il y en a. Les photos ne sont pas 
 seulement leurs empreintes. Une partie des photos est mise de cote pour mesurer le resultat.
 """
 import collections
+import glob
 import hashlib
 import io
 import json
@@ -36,7 +37,7 @@ MODELES = {
 }
 GABARITS = ['a photo of a {}.', 'a close-up photo of a {} on a table.', 'a {}, video game hardware.', 'a photo of a used {} held in a hand.']
 COULEURS = [('noir', 'black'), ('blanc', 'white'), ('gris', 'grey'), ('rouge', 'red'), ('bleu', 'blue'), ('vert', 'green'),
-            ('jaune', 'yellow'), ('orange', 'orange'), ('violet', 'purple'), ('rose', 'pink'), ('doré', 'gold'), ('transparent', 'translucent')]
+            ('jaune', 'yellow'), ('orange', 'orange'), ('violet', 'purple'), ('rose', 'pink'), ('doré', 'gold')]
 lignes = []
 
 
@@ -100,7 +101,7 @@ EXCLU = set('logo icon screenshot pcb motherboard mainboard board inside interna
             'chart sales map store shop booth event expo conference people playing cosplay box boxes packaging manual cake'.split())
 
 
-EXCLU |= set('patent plug connector cartridge price exhibit logos inserted port ports collection all and kiosk ad'.split())
+EXCLU |= set('patent plug connector cartridge price exhibit logos inserted port ports collection all and kiosk ad e3 launch reveal gamescom panel tournament crowd keynote presentation ceo press factory forza announcement'.split())
 DEBUT = time.time()
 
 
@@ -118,11 +119,11 @@ def proprietaire(titre):
     """Objet le plus precis que le titre designe, ou None. Etiquette independante du modele."""
     l = mots(titre)
     t, colle = set(l), ''.join(l)
-    if t & EXCLU:
-        return None
     r = None
     for i, m in CLES:
         if not all(x in t or (len(x) > 4 and x in colle) for x in m):
+            continue
+        if t & EXCLU - set(m):
             continue
         if C[i]['type'] == 'C' and (t & PIECES) - set(m) or C[i]['type'] == 'A' and t & {'console', 'wcontroller', 'set'} - set(m):
             continue
@@ -260,6 +261,8 @@ for i, c in enumerate(C):
             if f:
                 P.append((i, p, f))
                 vus.setdefault(p['u'], set()).add(i)
+boite = next(i for i, c in enumerate(C) if c['nom'] == 'Boîte de jeu')
+P += [(boite, dict(t=os.path.basename(f), u=''), f) for f in sorted(glob.glob(os.path.join(ICI, '..', 'base', 'boites', '*.jpg')))]
 Y = np.array([x[0] for x in P])
 dit('nouvelles recherches', dict(etats))
 dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, codes', dict(codes))
@@ -313,16 +316,25 @@ nom = 'siglip-b16'
 m = Modele(nom)
 T = nz(np.mean([m.textes([g.format(c['en']) for c in C]) for g in GABARITS], 0))
 V = m.images([x[2] for x in P])
-mi = V[~essai].mean(0)
+# Photos d'apprentissage les moins ressemblantes a la description (titre trompeur) : ecartees.
+sim = np.einsum('ij,ij->i', V, T[Y])
+garde = np.ones(len(P), bool)
+for i in set(Y.tolist()):
+    k = np.where((Y == i) & ~essai)[0]
+    if len(k) >= 7:
+        garde[k[np.argsort(sim[k])[:len(k) // 7]]] = False
+app = ~essai & garde
+dit(int((~garde).sum()), 'photos ecartees de l\'apprentissage')
+mi = V[app].mean(0)
 X = V - mi  # centre : sans cela, quelques objets « attirent » toutes les photos
 res = {}
 for b in (.5, .7, .85):
-    W0 = poids(T, V, ~essai, b)
+    W0 = poids(T, V, app, b)
     r = mesure(X[essai] @ W0.T, Y[essai])
     dit(f'photos {b:.2f} sans ajustement : top1 {r[0]:.0%} top5 {r[1]:.0%}')
     res[b, 0] = (sum(r), W0)
-    for lam in (1e-5, 1e-4, 1e-3):
-        W = affine(W0, X[~essai], Y[~essai], lam)
+    for lam in (1e-6, 3e-6, 1e-5, 3e-5):
+        W = affine(W0, X[app], Y[app], lam)
         r = mesure(X[essai] @ W.T, Y[essai])
         dit(f'             ajuste {lam} : top1 {r[0]:.0%} top5 {r[1]:.0%}')
         res[b, lam] = (sum(r), W)
@@ -344,7 +356,9 @@ ok = o[:, 0] == Y[essai]
 for s in (.3, .5, .7):
     k = pr.max(1) >= s
     dit(f'probabilite >= {s} : {k.mean():.0%} des photos, juste {ok[k].mean() if k.any() else 0:.0%}')
-dit('bon type (console / accessoire / jeu / autre) :', f'{np.mean(types[o[:, 0]] == types[Y[essai]]):.0%}')
+for t in 'CAJX':
+    k = types[Y[essai]] == t
+    dit('type', t, f'{k.sum()} photos, bon type {np.mean(types[o[k, 0]] == t):.0%}, bon objet {ok[k].mean():.0%}, dans les 5 {np.mean([y in x[:5] for y, x in zip(Y[essai][k], o[k])]):.0%}')
 for j, i in enumerate(Y[essai]):
     if noms[i] in ('Manette Xbox One', 'Manette Xbox Series'):
         dit('  ', noms[i], '->', [noms[x] for x in o[j][:5]])
@@ -382,7 +396,7 @@ def reperes(PR, seuil, iou):
 
 
 rng = random.Random(5)
-bons = [j for j in range(len(F)) if ok[j] and pr[j].max() > .5]
+bons = [j for j in range(len(F)) if types[Y[essai][j]] in 'CA' and ok[j] and pr[j].max() > .5]
 montages = []
 for n in range(120):
     k = rng.sample(bons, rng.choice((2, 3, 3, 4)))
@@ -436,11 +450,11 @@ for (i, p, f), v in zip(P, V):
 dit(f'couleur juste : {g}/{n} photos dont le titre donne la couleur')
 
 # Livraison : toutes les photos servent, test compris.
-tout = np.ones(len(P), bool)
-mi = V.mean(0)
+tout = garde
+mi = V[tout].mean(0)
 W = poids(T, V, tout, b)
 if lam:
-    W = affine(W, V - mi, Y, lam)
+    W = affine(W, V[tout] - mi, Y[tout], lam)
 q = np.abs(W).max() / 127
 W8 = np.round(W / q).astype('i1')
 W8.tofile(os.path.join(WWW, 'materiel.bin'))
@@ -448,16 +462,17 @@ objets = []
 for i, c in enumerate(C):
     r = None
     k = np.where(Y == i)[0]
-    if len(k):
+    if len(k) and c['type'] in 'CA':
         # Photo de reference : bien reconnue par le modele, pour eviter un titre trompeur.
         s = (V[k] - mi) @ W.T
-        j = max(range(len(k)), key=lambda a: s[a][i] - np.delete(s[a], i).max())
+        # Evan-Amos photographie le materiel seul, sur fond blanc : ideal comme reference.
+        j = max(range(len(k)), key=lambda a: (s[a][i] > np.delete(s[a], i).max(), 'Amos' in P[k[a]][1].get('aut', ''), sim[k[a]]))
         p = P[k[j]][1]
         r = [p['u'], p['page'], p['aut'], p['lic']]
     objets.append([c['type'], c['nom'], c['marque'], c['plat'], c['an'], c['info'], r])
 json.dump(dict(modele=nom, dim=int(W.shape[1]), pas=float(q), ech=ech, moy=m.m, ect=m.s, sortie=m.sortie, objets=objets,
                mi=[round(float(x), 5) for x in mi], biais=[round(float(x), 5) for x in -(W @ mi)], couleurs=[c[0] for c in COULEURS],
-               zones=dict(seuil=choix_z[1], recouvrement=choix_z[2]),
+               zones=dict(seuil=.6, sur=.8, recouvrement=.2),
                cv={t: np.round(a - a.mean(0), 5).tolist() for t, a in CV.items()}),
           open(os.path.join(WWW, 'materiel.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 shutil.copyfile(m.f, os.path.join(WWW, 'materiel.onnx'))
@@ -466,7 +481,7 @@ dit('sha256', hashlib.sha256(open(m.f, 'rb').read()).hexdigest(), m.depot)
 os.makedirs(os.path.join(CACHE, 'essai'), exist_ok=True)
 L = []
 for j, i in enumerate(Y[essai]):
-    if (noms[i] == 'Manette Xbox One' or j % max(1, len(F) // 14) == 0) and len(L) < 20:
+    if types[i] in 'CA' and (noms[i] == 'Manette Xbox One' and len(L) < 4 or j % max(1, len(F) // 14) == 0) and len(L) < 20:
         L.append([os.path.relpath(F[j][2], os.path.join(ICI, '..')), noms[i]])
 json.dump(L, open(os.path.join(CACHE, 'essai', 'liste.json'), 'w'))
 L = []

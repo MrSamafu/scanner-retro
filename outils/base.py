@@ -504,6 +504,16 @@ def fusion():
             cv2.imwrite(f'base/interface/{i}.jpg', p)
             L.append([f'base/interface/{i}.jpg', I[i]['t'], I[i]['p']])
     json.dump(L, open('base/interface/liste.json', 'w'))
+    # Boites photographiees (simulees) : apprennent au modele du materiel ce qu'est une boite de jeu.
+    os.makedirs('base/boites', exist_ok=True)
+    for n, i in enumerate(E[12:332]):
+        p, q = scene(cv2.imread(f'{B}/essai/{i}.jpg'), n % 2)
+        a, b = q.min(0), q.max(0)
+        d = (b - a) * np.random.uniform(-.03, .15, 2)
+        a, b = np.maximum(a - d, 0).astype(int), (b + d).astype(int)
+        im = p[a[1]:b[1], a[0]:b[0]]
+        k = 450 / max(im.shape[:2])
+        cv2.imwrite(f'base/boites/{n}.jpg', cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA))
 
 
 if __name__ == '__main__':

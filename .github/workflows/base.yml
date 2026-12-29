@@ -12,7 +12,7 @@ permissions:
   contents: write
   actions: write
 env:
-  REPRISE: ${{ github.event_name == 'push' && '52614363605' || inputs.reprise }}
+  REPRISE: ${{ github.event_name == 'push' && '52624054773' || inputs.reprise }}
 concurrency:
   group: base
   cancel-in-progress: true
@@ -27,8 +27,16 @@ jobs:
       - uses: actions/download-artifact@v4
         if: env.REPRISE != ''
         with: { name: liste, path: vieux, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
-      - run: mkdir -p ancien && [ ! -d vieux ] || mv vieux/base/jaquettes.json ancien/
-      - run: pip install -q numpy && python outils/base.py liste
+      - run: |
+          mkdir -p ancien
+          [ ! -d vieux ] || mv vieux/base/jaquettes.json ancien/
+          # Sur un simple envoi de code : jaquettes et fiches reprises telles quelles, seul l'assemblage est refait.
+          if [ "${{ github.event_name }}" = push ]; then
+            mkdir -p base rapport
+            mv ancien/jaquettes.json base/; cp vieux/base/textes.json base/; cp vieux/rapport/base.txt rapport/
+          else
+            pip install -q numpy && python outils/base.py liste
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
@@ -51,8 +59,8 @@ jobs:
         with: { name: 'part-${{ matrix.k }}', path: ancien, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
       - run: mkdir -p base && [ ! -d ancien/essai ] || mv ancien/essai base/essai
       - run: |
-          pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
-          python outils/base.py calcul ${{ matrix.k }} 16
+          [ "${{ github.event_name }}" = push ] || pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
+          if [ "${{ github.event_name }}" = push ]; then mv ancien/part-${{ matrix.k }}.npz base/; else python outils/base.py calcul ${{ matrix.k }} 16; fi
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.k }}
@@ -77,7 +85,7 @@ jobs:
         run: |
           pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
           python outils/base.py fusion 2> >(tail -30 | tee rapport/base-erreur.txt >&2)
-          tar czf base-jeux.tgz www/jm.bin www/js.bin www/jt.bin www/jp.bin www/games.json base/interface
+          tar czf base-jeux.tgz www/jm.bin www/js.bin www/jt.bin www/jp.bin www/games.json base/interface base/boites
           gh release view base > /dev/null 2>&1 || gh release create base --prerelease --title "Base des jeux" --notes "Empreintes utilisées pour fabriquer l'APK. Ce n'est pas l'appli."
           gh release upload base base-jeux.tgz --clobber
       - name: Rapport

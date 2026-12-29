@@ -221,28 +221,27 @@ A|Borne d'arcade||Arcade||upright arcade cabinet|Arcade cabinet|
 A|Flipper||Arcade||pinball machine|Pinball machine|
 # J : la photo montre un jeu ; X : pas un objet de jeu video
 J|Boîte de jeu||||video game box with cover art||
-J|Boîtier de jeu||||plastic case of a video game disc with cover art||
-J|Cartouche de jeu||||loose video game cartridge with label||
-J|Disque de jeu||||loose video game disc||
-X|Téléphone||||smartphone||
-X|Télécommande||||television remote control||
-X|Clavier||||computer keyboard||
-X|Souris||||computer mouse||
-X|Télévision||||television set||
-X|Ordinateur portable||||laptop computer||
-X|Livre||||book cover||
-X|DVD||||movie DVD case||
-X|Tasse||||coffee mug||
-X|Personne||||person||
-X|Main||||empty human hand||
-X|Animal||||cat or dog||
-X|Pièce||||living room with furniture||
-X|Table||||empty wooden table||
-X|Mur||||blank wall||
-X|Vêtement||||piece of clothing||
-X|Nourriture||||plate of food||
-X|Voiture||||car||
-X|Outil||||hand tool||
-X|Appareil photo||||photo camera||
-X|Papier||||sheet of paper with text||
-X|Jouet||||plush toy||
+J|Cartouche de jeu||||loose video game cartridge with label|SNES cartridge;Game Boy cartridge;NES cartridge;Nintendo 64 cartridge;Mega Drive cartridge;Game cartridge;Famicom cartridge|
+J|Disque de jeu||||loose video game disc|GD-ROM;Game disc;PlayStation disc;GameCube disc|
+X|Téléphone||||smartphone|Smartphone|
+X|Télécommande||||television remote control|Remote control;TV remote|
+X|Clavier||||computer keyboard|Computer keyboard|
+X|Souris||||computer mouse|Computer mouse|
+X|Télévision||||television set|Television set|
+X|Ordinateur portable||||laptop computer|Laptop|
+X|Livre||||book cover|Paperback;Book cover|
+X|DVD||||movie DVD case|DVD case;DVD|
+X|Tasse||||coffee mug|Coffee mug;Coffee cup|
+X|Personne||||person|Portrait|
+X|Main||||empty human hand|Human hand;Hand|
+X|Animal||||cat or dog|Cat;Dog|
+X|Pièce||||living room with furniture|Living room|
+X|Table||||empty wooden table|Wooden table|
+X|Mur||||blank wall|Brick wall;White wall|
+X|Vêtement||||piece of clothing|T-shirt;Shoes|
+X|Nourriture||||plate of food|Pizza;Salad|
+X|Voiture||||car|Car;Renault Clio|
+X|Outil||||hand tool|Hammer;Screwdriver|
+X|Appareil photo||||photo camera|Digital camera;Camera|
+X|Papier||||sheet of paper with text|Notebook;Sheet of paper|
+X|Jouet||||plush toy|Teddy bear;Toy|
