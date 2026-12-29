@@ -84,21 +84,54 @@ def norme(t):
     return re.sub(r'[^a-z0-9]+', '', re.sub(r'\b(the|a|le|la|les)\b', ' ', t))
 
 
+QID = {'Xbox': 'Q132020', 'Xbox 360': 'Q48263', 'Xbox One': 'Q13361286', 'PlayStation': 'Q10677', 'PlayStation 2': 'Q10680', 'PlayStation 3': 'Q10683',
+       'PlayStation 4': 'Q5014725', 'PlayStation 5': 'Q63184502', 'Nintendo Switch': 'Q19610114', 'GameCube': 'Q182172', 'Game Boy Advance': 'Q188642',
+       'Mega Drive': 'Q10676', 'Master System': 'Q209868', 'Game Gear': 'Q751719', 'Saturn': 'Q200912', 'Dreamcast': 'Q184198', 'Mega-CD': 'Q1047516',
+       '32X': 'Q1063978', 'Atari ST': 'Q627302', 'Amiga': 'Q100047', '3DO': 'Q229429', 
+       'Neo Geo Pocket Color': 'Q1977455'}
+pannes = collections.Counter()
+
+
 def sparql(q):
-    d = lire('https://query.wikidata.org/sparql', {'Accept': 'application/sparql-results+json'}, 4, urllib.parse.urlencode({'query': q}).encode())
-    time.sleep(1)
-    try:
-        return [{k: v['value'] for k, v in r.items()} for r in json.loads(d)['results']['bindings']] if d else []
-    except ValueError:  # reponse coupee par le delai de Wikidata
-        return []
+    for k in range(5):
+        try:
+            r = urllib.request.Request('https://query.wikidata.org/sparql', urllib.parse.urlencode({'query': q}).encode(),
+                                       {**UA, 'Accept': 'application/sparql-results+json'})
+            d = json.loads(urllib.request.urlopen(r, timeout=90).read())
+            time.sleep(1)
+            return [{k: v['value'] for k, v in r.items()} for r in d['results']['bindings']]
+        except urllib.error.HTTPError as e:
+            pannes[e.code] += 1
+            time.sleep(min(120, max(int(e.headers.get('Retry-After') or 0), 10 * (k + 1))))
+        except (OSError, ValueError) as e:  # delai depasse, reponse coupee
+            pannes[type(e).__name__] += 1
+            time.sleep(10)
+    return []
+
+
+def plateforme(nom, wd):
+    """Identifiant Wikidata : celui de la liste si son nom colle, sinon recherche par nom."""
+    c = [QID[nom]] if nom in QID else []
+    x = lire('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode(dict(action='wbsearchentities', search=wd, language='en', format='json', limit=7)))
+    c += [e['id'] for e in json.loads(x or b'{}').get('search', []) if norme(wd) in norme(e.get('label', ''))]
+    m = {}
+    if c:
+        v = ' '.join('wd:' + e for e in dict.fromkeys(c))
+        for r in sparql(f'SELECT ?p ?l (COUNT(?g) AS ?n) WHERE {{ VALUES ?p {{ {v} }} ?g wdt:P400 ?p . ?p rdfs:label ?l FILTER(LANG(?l)="en") }} GROUP BY ?p ?l'):
+            if norme(wd) in norme(r['l']) or norme(r['l']) in norme(wd):
+                m[r['p'].rsplit('/', 1)[1]] = (int(r['n']), r['l'])
+    e = max(m, key=lambda k: m[k][0]) if m else None
+    return e, m.get(e)
 
 
 def liste():
+    # Reprise : les jaquettes d'une fabrication precedente, pour ne refaire que les fiches.
+    vieux = json.load(open('ancien/jaquettes.json')) if os.path.exists('ancien/jaquettes.json') else None
     tete = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'}
     I, W = [], {}
     for nom, (dep, wd) in P.items():
         n = 0
-        if dep:
+        if dep and not vieux:
             r = 'https://api.github.com/repos/libretro-thumbnails/' + dep.replace(' ', '_') + '/git/trees/'
             racine = json.loads(lire(r + 'master', tete) or b'{"tree":[]}')
             sha = next((t['sha'] for t in racine['tree'] if t['path'] == 'Named_Boxarts'), None)
@@ -125,20 +158,30 @@ def liste():
                 dit('liste tronquee :', nom)
         w = {}
         if wd:
-            q = sparql(f'SELECT ?p (COUNT(?g) AS ?n) WHERE {{ ?p rdfs:label "{wd}"@en . ?g wdt:P400 ?p }} GROUP BY ?p ORDER BY DESC(?n) LIMIT 1')
-            if q:
-                e = q[0]['p'].rsplit('/', 1)[1]
-                for x in sparql(f'SELECT ?g ?l ?f (MIN(YEAR(?d)) AS ?a) WHERE {{ ?g wdt:P400 wd:{e} . OPTIONAL {{ ?g rdfs:label ?l FILTER(LANG(?l)="en") }} '
-                                f'OPTIONAL {{ ?g rdfs:label ?f FILTER(LANG(?f)="fr") }} OPTIONAL {{ ?g wdt:P577 ?d }} }} GROUP BY ?g ?l ?f'):
-                    if x.get('l') or x.get('f'):
-                        w[x['g']] = dict(t=x.get('l') or x['f'], f=x.get('f', ''), a=x.get('a', ''))
-                for k, pr in (('ed', 'P123'), ('dev', 'P178'), ('g', 'P136')):
-                    for x in sparql(f'SELECT ?g (SAMPLE(?n) AS ?v) WHERE {{ ?g wdt:P400 wd:{e} ; wdt:{pr} ?o . ?o rdfs:label ?n FILTER(LANG(?n)="{"fr" if k == "g" else "en"}") }} GROUP BY ?g'):
+            e, det = plateforme(nom, wd)
+            if e:
+                for l in ('fr', 'en'):  # l'anglais en dernier : il l'emporte comme titre principal
+                    for x in sparql(f'SELECT ?g ?l WHERE {{ ?g wdt:P400 wd:{e} ; rdfs:label ?l FILTER(LANG(?l)="{l}") }}'):
+                        y = w.setdefault(x['g'], dict(t='', f=''))
+                        y['t'] = x['l']
+                        if l == 'fr':
+                            y['f'] = x['l']
+                for x in sparql(f'SELECT ?g ?d WHERE {{ ?g wdt:P400 wd:{e} ; wdt:P577 ?d }}'):
+                    y = w.get(x['g'])
+                    if y and x['d'][:4].isdigit() and x['d'][:4] < (y.get('a') or '9999'):
+                        y['a'] = x['d'][:4]
+                for k, pr, l in (('ed', 'P123', 'en'), ('dev', 'P178', 'en'), ('g', 'P136', 'fr')):
+                    for x in sparql(f'SELECT ?g ?n WHERE {{ ?g wdt:P400 wd:{e} ; wdt:{pr} ?o . ?o rdfs:label ?n FILTER(LANG(?n)="{l}") }}'):
                         if x['g'] in w:
-                            w[x['g']][k] = x['v']
+                            w[x['g']].setdefault(k, x['n'])
+            dit('   Wikidata', nom, e, det)
         W[nom] = list(w.values())
         dit(f'{nom:22} {n:6} jaquettes {len(w):6} fiches Wikidata')
-    random.Random(1).shuffle(I)
+    if vieux:
+        I = [{k: x[k] for k in ('t', 'p', 'r', 'f', 'd')} for x in vieux]
+    else:
+        random.Random(1).shuffle(I)
+    dit('reponses en erreur', dict(pannes))
     # Titres connus de Wikidata mais sans jaquette : reconnus par le texte.
     avec = {(norme(x['t']), x['p']) for x in I}
     X, vus = [], set(avec)
@@ -209,9 +252,13 @@ def telecharge(x):
 
 def calcul(k, n):
     import cv2
-    mob, sig = modeles()
     I = json.load(open(f'{B}/jaquettes.json'))
     J = list(range(k, len(I), n))
+    vieux = f'ancien/part-{k}.npz'
+    if os.path.exists(vieux):
+        J = []
+    else:
+        mob, sig = modeles()
     ids, M, S = [], [], []
     os.makedirs(f'{B}/essai', exist_ok=True)
     t = time.time()
@@ -230,6 +277,9 @@ def calcul(k, n):
     X = json.load(open(f'{B}/textes.json'))
     X = X + [dict(t=x['t'], p=x['p']) for x in I]
     T = textes([f"{x['t']}, {x['p']} video game box cover" for x in X[k::n]])
+    if os.path.exists(vieux):
+        z = np.load(vieux)
+        ids, M, S = z['ids'], z['M'], z['S']
     np.savez(f'{B}/part-{k}.npz', ids=ids, M=np.array(M, 'f4'), S=np.array(S, 'f4'), xi=np.arange(k, len(X), n), T=T.astype('f4'))
 
 
@@ -378,9 +428,20 @@ def fusion():
             g = tit == tit[y[j]]
             bon.append(f[j][g].max())
             faux.append(f[j][~g].max())
-    # « Tres probable » : moins de 2 % des objets absents de la base l'atteignent.
-    sur, peut = float(np.quantile(faux, .98)), float(np.quantile(faux, .6))
-    dit(f'seuils sur {sur:.2f} ({np.mean(np.array(bon) >= sur):.0%} des bons) peut {peut:.2f} ({np.mean(np.array(bon) >= peut):.0%} des bons)')
+    # « Tres probable » : au moins 95 % de titres justes a partir de cette ressemblance,
+    # et au-dessus de ce qu'obtiennent 80 % des jeux absents de la base.
+    juste, haut = [], []
+    for k, (m, s, r) in Q.items():
+        f = a * np.maximum(nz(m[:, 0]) @ M2.T, nz(m[:, 1]) @ M2.T) + (1 - a) * nz(((r if v else s) - mu) @ R) @ S2.T
+        j = f.argmax(1)
+        haut += f.max(1).tolist()
+        juste += (tit[j] == tit[y]).tolist()
+    haut, juste = np.array(haut), np.array(juste)
+    dit('titre juste en premier', f'{juste.mean():.0%}', '| absents, quantiles 50 80 90 95 :', np.quantile(faux, [.5, .8, .9, .95]).round(2))
+    sur = next((t for t in np.arange(.3, .9, .01) if juste[haut >= t].mean() >= .95), .8)
+    sur = float(max(sur, np.quantile(faux, .8)))
+    peut = float(min(np.quantile(faux, .5), sur - .05))
+    dit(f'seuils sur {sur:.2f} ({np.mean(haut >= sur):.0%} des photos, juste {juste[haut >= sur].mean():.0%}) peut {peut:.2f} ({np.mean(np.array(bon) >= peut):.0%})')
 
     # Lecture du titre : les jaquettes d'essai sont cherchees par leur seul titre.
     mt = T.mean(0)

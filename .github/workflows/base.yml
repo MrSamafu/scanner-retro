@@ -4,9 +4,15 @@ on:
     branches: [main]
     paths: ['outils/base.py', '.github/workflows/base.yml']
   workflow_dispatch:
+    inputs:
+      reprise:
+        description: Fabrication dont reprendre les empreintes (vide = tout refaire)
+        default: ''
 permissions:
   contents: write
   actions: write
+env:
+  REPRISE: ${{ github.event_name == 'push' && '52614363605' || inputs.reprise }}
 concurrency:
   group: base
   cancel-in-progress: true
@@ -18,6 +24,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        if: env.REPRISE != ''
+        with: { name: liste, path: vieux, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
+      - run: mkdir -p ancien && [ ! -d vieux ] || mv vieux/base/jaquettes.json ancien/
       - run: pip install -q numpy && python outils/base.py liste
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,6 +46,10 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
         with: { name: liste }
+      - uses: actions/download-artifact@v4
+        if: env.REPRISE != ''
+        with: { name: 'part-${{ matrix.k }}', path: ancien, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
+      - run: mkdir -p base && [ ! -d ancien/essai ] || mv ancien/essai base/essai
       - run: |
           pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
           python outils/base.py calcul ${{ matrix.k }} 16
