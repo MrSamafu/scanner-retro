@@ -17,16 +17,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: cache
-          key: photos-${{ hashFiles('outils/catalogue.txt') }}
-          restore-keys: photos-
+          key: photos2-${{ github.run_id }}
+          restore-keys: photos2-
       - name: Reconnaissance du matériel
         run: |
           mkdir -p rapport
           pip install -q numpy pillow onnxruntime transformers huggingface_hub sentencepiece playwright
           python outils/materiel.py 2> >(tail -40 | tee rapport/materiel-erreur.txt >&2)
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache
+          key: photos2-${{ github.run_id }}
       - name: Compilation
         env:
           CLE_JKS_B64: ${{ secrets.CLE_JKS_B64 }}

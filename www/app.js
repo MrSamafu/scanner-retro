@@ -48,7 +48,7 @@ const op = async (mode, f) => {
   }
 })();
 const etat = () => $('etat').textContent = `${games.length.toLocaleString('fr-FR')} jaquettes, ${mat.objets.filter(o => 'CA'.includes(o[0])).length} consoles et accessoires` + (perso.length ? `, ${perso.length} à toi` : '');
-const pret = () => $('shot').disabled = !(matS && stream);
+const pret = () => $('shot').disabled = !(matS && stream && $('cam').videoWidth);
 
 /* ---------- Appareil photo ---------- */
 let essai = 0;
@@ -78,6 +78,7 @@ function toile(src, w, h) {
   const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
   return c;
 }
+$('cam').onloadeddata = $('cam').onresize = pret;
 $('shot').onclick = () => {
   const v = $('cam'); if (!v.videoWidth) return;
   const b = v.getBoundingClientRect(), g = $('guide').getBoundingClientRect();

@@ -66,14 +66,19 @@ def catalogue():
     return r
 
 
-def lire(url, essais=5):
+codes = collections.Counter()
+
+
+def lire(url, essais=8):
     for k in range(essais):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
         except urllib.error.HTTPError as e:
+            codes[e.code] += 1
             if e.code == 404:
                 return None
-            time.sleep(int(e.headers.get('Retry-After') or 0) or 5 * (k + 1))
+            # Wikimedia limite le debit : on attend le delai demande.
+            time.sleep(min(120, max(int(e.headers.get('Retry-After') or 0), 5 * 2 ** min(k, 4))))
         except OSError:
             time.sleep(3)
     return None
@@ -97,7 +102,14 @@ def photos(it):
         u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(dict(
             action='query', format='json', generator='search', gsrnamespace=6, gsrlimit=30, gsrsearch=it['q'] + ' filetype:bitmap',
             prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|Artist'))
-        d = json.loads(lire(u) or b'{}')
+        x = lire(u)
+        if x is None:
+            dit('recherche echouee :', it['q'], dict(codes))
+            return []  # pas mis en cache : sera retente
+        d = json.loads(x)
+        if 'error' in d:
+            dit('erreur Wikimedia :', it['q'], str(d['error'])[:150])
+            return []
         L = []
         for p in sorted(d.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99)):
             i = (p.get('imageinfo') or [{}])[0]
@@ -106,7 +118,7 @@ def photos(it):
                 a = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.get('Artist', {}).get('value', ''))).strip()[:60]
                 L.append(dict(t=p['title'][5:], u=i['thumburl'], page=i['descriptionurl'], lic=m.get('LicenseShortName', {}).get('value', ''), aut=a))
         json.dump(L, open(f, 'w'))
-        time.sleep(.3)
+        time.sleep(1.2)
     q = set(mots(it['q']))
     r = []
     for p in L:
@@ -122,7 +134,7 @@ def image(p):
     f = os.path.join(CACHE, hashlib.md5(p['u'].encode()).hexdigest() + '.jpg')
     if not os.path.exists(f):
         d = lire(p['u'])
-        time.sleep(.1)
+        time.sleep(.4)
         if not d:
             return None
         try:
@@ -190,7 +202,8 @@ for i, c in enumerate(C):
 best = {u: max(s, key=lambda i: len(mots(C[i]['q']))) for u, s in vus.items()}
 P = [x for x in P if best[x[1]['u']] == x[0]]
 Y = np.array([x[0] for x in P])
-dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo')
+dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, reponses en erreur', dict(codes))
+dit('sans photo :', ', '.join(c['nom'] for i, c in enumerate(C) if c['q'] and i not in set(Y)))
 rang = collections.Counter()
 essai = []
 for i in Y:
@@ -262,6 +275,7 @@ dit('bon type (console / accessoire / jeu / autre) :', f'{np.mean(types[o[:, 0]]
 for j, i in enumerate(Y[essai]):
     if noms[i] in ('Manette Xbox One', 'Manette Xbox Series'):
         dit('  ', noms[i], '->', [noms[x] for x in o[j][:5]])
+dit('Manette Xbox One :', [x[1]['t'] for x in P if noms[x[0]] == 'Manette Xbox One'])
 dit('Erreurs :')
 F = [x for x, e in zip(P, essai) if e]
 for j in np.where(~ok)[0][:60]:
