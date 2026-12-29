@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import random
 import re
 import shutil
 import sys
@@ -208,7 +209,7 @@ def image(p):
 
 
 def carre(f):
-    im = Image.open(f).convert('RGB')
+    im = f if isinstance(f, Image.Image) else Image.open(f).convert('RGB')
     c = max(im.size)
     o = Image.new('RGB', (c, c), (127, 127, 127))
     o.paste(im, ((c - im.width) // 2, (c - im.height) // 2))
@@ -356,6 +357,71 @@ F = [x for x, e in zip(P, essai) if e]
 for j in np.where(~ok)[0][:60]:
     dit('  ', noms[Y[essai][j]], '->', [noms[x] for x in o[j][:3]], '|', F[j][1]['t'][:60])
 
+# Plusieurs objets sur une photo : montages de photos de test, parcourus par zones comme dans l'appli.
+FEN = [(x, y, .5) for y in (0, .25, .5) for x in (0, .25, .5)]
+fam = [c['plat'] or c['nom'] for c in C]
+
+
+def commun(a, b):
+    x = max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+    y = max(0, min(a[1] + a[2], b[1] + b[2]) - max(a[1], b[1]))
+    return x * y / (a[2] ** 2 + b[2] ** 2 - x * y)
+
+
+def reperes(PR, seuil, iou):
+    """Un objet par zone, en ecartant les doublons ; console et accessoire peuvent se chevaucher."""
+    L = sorted(((PR[j].max(), int(PR[j].argmax()), FEN[j]) for j in range(len(FEN))), reverse=True)
+    r = []
+    for p, i, f in L:
+        if p < seuil or types[i] not in 'CA' or any(i == k for _, k, _ in r):
+            continue
+        if any(commun(f, g) > iou and types[i] == types[k] for _, k, g in r):
+            continue
+        r.append((p, i, f))
+    return r
+
+
+rng = random.Random(5)
+bons = [j for j in range(len(F)) if ok[j] and pr[j].max() > .5]
+montages = []
+for n in range(120):
+    k = rng.sample(bons, rng.choice((2, 3, 3, 4)))
+    if len({Y[essai][j] for j in k}) < len(k):
+        continue
+    fond = Image.new('RGB', (1000, 1000), tuple(rng.randrange(90, 230) for _ in range(3)))
+    for j, (x, y) in zip(k, rng.sample([(0, 0), (1, 0), (0, 1), (1, 1)], len(k))):
+        im = Image.open(F[j][2]).convert('RGB')
+        im.thumbnail((rng.randrange(330, 480),) * 2)
+        fond.paste(im, (x * 500 + rng.randrange(0, 501 - im.width), y * 500 + rng.randrange(0, 501 - im.height)))
+    montages.append((fond, [int(Y[essai][j]) for j in k]))
+
+
+def zones(im):
+    c = im.width
+    v = m.images([im.crop((int(x * c), int(y * c), int((x + s) * c), int((y + s) * c))) for x, y, s in FEN])
+    z = (v - mi) @ W.T * ech
+    z = np.exp(z - z.max(1, keepdims=True))
+    return z / z.sum(1, keepdims=True)
+
+
+ZP = [zones(im) for im, _ in montages]
+seul = np.mean([len({int(x) for x in np.argsort(-((m.images([im]) - mi) @ W.T)[0])[:5]} & set(k)) / len(k) for im, k in montages])
+dit(f'{len(montages)} montages de 2 a 4 objets. Sans parcours, dans les 5 premiers : {seul:.0%} des objets')
+choix_z = None
+for iou in (.2, .4):
+    for se in (.4, .5, .6, .7, .8):
+        v = n_ = t = 0
+        for z, (_, k) in zip(ZP, montages):
+            r = {i for _, i, _ in reperes(z, se, iou)}
+            v += len(r & set(k))
+            n_ += len(r)
+            t += len(k)
+        f = 1.25 * (v / max(1, n_)) * (v / t) / max(1e-9, .25 * v / max(1, n_) + v / t)  # la precision compte plus
+        dit(f'  seuil {se} recouvrement {iou} : trouves {v / t:.0%}, justes {v / max(1, n_):.0%}')
+        if choix_z is None or f > choix_z[0]:
+            choix_z = (f, se, iou)
+dit('CHOIX zones', choix_z)
+
 # Couleur : description de l'objet dans chaque couleur, comparee a la moyenne des couleurs.
 gen = {'C': 'video game console', 'A': 'game controller'}
 CV = {t: nz(np.array([m.textes([f'a photo of a {c[1]} {g}.', f'a {c[1]} colored {g}'])[:].mean(0) for c in COULEURS])) for t, g in gen.items()}
@@ -391,6 +457,7 @@ for i, c in enumerate(C):
     objets.append([c['type'], c['nom'], c['marque'], c['plat'], c['an'], c['info'], r])
 json.dump(dict(modele=nom, dim=int(W.shape[1]), pas=float(q), ech=ech, moy=m.m, ect=m.s, sortie=m.sortie, objets=objets,
                mi=[round(float(x), 5) for x in mi], biais=[round(float(x), 5) for x in -(W @ mi)], couleurs=[c[0] for c in COULEURS],
+               zones=dict(seuil=choix_z[1], recouvrement=choix_z[2]),
                cv={t: np.round(a - a.mean(0), 5).tolist() for t, a in CV.items()}),
           open(os.path.join(WWW, 'materiel.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 shutil.copyfile(m.f, os.path.join(WWW, 'materiel.onnx'))
@@ -402,3 +469,9 @@ for j, i in enumerate(Y[essai]):
     if (noms[i] == 'Manette Xbox One' or j % max(1, len(F) // 14) == 0) and len(L) < 20:
         L.append([os.path.relpath(F[j][2], os.path.join(ICI, '..')), noms[i]])
 json.dump(L, open(os.path.join(CACHE, 'essai', 'liste.json'), 'w'))
+L = []
+for n, (im, k) in enumerate(montages[:5]):
+    f = os.path.join(CACHE, 'essai', f'montage-{n}.jpg')
+    im.save(f)
+    L.append([os.path.relpath(f, os.path.join(ICI, '..')), [noms[i] for i in k]])
+json.dump(L, open(os.path.join(CACHE, 'essai', 'montages.json'), 'w'))

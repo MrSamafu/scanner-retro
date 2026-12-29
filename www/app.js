@@ -183,8 +183,8 @@ async function jaquettes(q, sv) {
   return { v: Array.from(v.slice(0, DIM)), l: g, t: t.slice(0, 4) };
 }
 // Materiel : region carree autour du cadre, lue par le modele image-texte.
-function carre(q) {
-  const N = 224, X = q.map(p => p[0]), Y = q.map(p => p[1]), l = Math.min(...X), r = Math.max(...X), t = Math.min(...Y), b = Math.max(...Y), S = Math.max(r - l, b - t) * 1.04;
+function carre(q, marge) {
+  const N = 224, X = q.map(p => p[0]), Y = q.map(p => p[1]), l = Math.min(...X), r = Math.max(...X), t = Math.min(...Y), b = Math.max(...Y), S = Math.max(r - l, b - t) * marge;
   const faire = n => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#7f7f7f'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; return [c, x]; };
   const [g, gx] = faire(N * 2), k = N * 2 / S; gx.drawImage(img, ((S - r - l) / 2) * k, ((S - b - t) / 2) * k, img.width * k, img.height * k);
   const [, px] = faire(N); px.drawImage(g, 0, 0, N, N);
@@ -209,7 +209,7 @@ async function lecture(a) {
   return uni((await matS.run({ pixel_values: new ort.Tensor('float32', a, [1, 3, 224, 224]) }))[mat.sortie].data.slice(0, mat.dim));
 }
 async function materiel(q) {
-  const D = mat.dim, v = await lecture(carre(q));
+  const D = mat.dim, v = await lecture(carre(q, 1.04));
   const s = mat.objets.map((_, i) => (scal(v, 0, matW, i * D, D) * mat.pas + mat.biais[i]) * mat.ech), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((x, y) => x + y);
   return { v: Array.from(v), p: e.map(x => x / z) };
 }
@@ -234,6 +234,45 @@ async function identifie(q) {
   const txt = j.t.map(([s, i]) => ({ g: 'J', s, x: { txt: i }, n: 0, t: 1 }));
   return { v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A };
 }
+// Parcourt la photo par zones pour reperer les autres objets. Les resultats principaux sont deja affiches.
+let tour = 0;
+const commun = (a, b) => { const x = Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])), y = Math.max(0, Math.min(a[1] + a[2], b[1] + b[2]) - Math.max(a[1], b[1])); return x * y / (a[2] ** 2 + b[2] ** 2 - x * y); };
+async function parcours(A, q) {
+  const id = ++tour, X = q.map(p => p[0]), Y = q.map(p => p[1]), l = Math.min(...X), t = Math.min(...Y), w = Math.max(...X) - l, h = Math.max(...Y) - t, S = Math.max(w, h);
+  const x0 = l + w / 2 - S / 2, y0 = t + h / 2 - S / 2, F = [0, .25, .5].flatMap(y => [0, .25, .5].map(x => [x, y, .5])), R = [];
+  A.autres = []; A.reste = F.length;
+  for (const f of F) {
+    await new Promise(r => setTimeout(r, 30));
+    if (id !== tour || !['liste', 'fiche'].includes(ici)) return;
+    const c = [x0 + f[0] * S, y0 + f[1] * S, S / 2], z = [[c[0], c[1]], [c[0] + c[2], c[1]], [c[0] + c[2], c[1] + c[2]], [c[0], c[1] + c[2]]];
+    try {
+      // Zone surtout hors de la photo : rien a lire.
+      const vu = Math.max(0, Math.min(img.width, c[0] + c[2]) - Math.max(0, c[0])) * Math.max(0, Math.min(img.height, c[1] + c[2]) - Math.max(0, c[1])) / c[2] ** 2;
+      if (vu > .4) {
+        const m = await materiel(z), i = m.p.indexOf(Math.max(...m.p)), g = mat.objets[i][0];
+        if ('CA'.includes(g)) R.push({ g, p: m.p[i], x: { mat: i }, f, z, n: 2, c: m.v });
+        else if (g === 'J') {
+          const p = projette(Float32Array.from(m.v), 0), D = games.dim; let b = -1, k = 0;
+          for (let i = 0; i < games.jeux.length; i++) { const s = scal(p, 0, JS, i * D, D) / JN[1][i]; if (s > b) { b = s; k = i; } }
+          if (b >= games.sur) R.push({ g, p: b, x: k, f, z, n: 1, c: m.v });
+        }
+      }
+    } catch { /* zone ignoree */ }
+    if (id !== tour) return;
+    A.reste--;
+    const G = [], nom = r => { const o = info(r.x); return o.nom + '|' + o.plat; }, premier = A.premier;
+    for (const r of R.slice().sort((a, b) => b.p - a.p)) {
+      if ((r.g !== 'J' && r.p < mat.zones.seuil) || G.some(k => nom(k) === nom(r) || (k.g === r.g && commun(k.f, r.f) > mat.zones.recouvrement))) continue;
+      G.push(r);
+    }
+    A.autres = G.filter(r => nom(r) !== premier);
+    if (analyse === A && ici === 'liste') autres();
+  }
+}
+function autres() {
+  const A = analyse, d = $('autres'); if (!d || filtre !== 'T') return;
+  d.innerHTML = (A.autres.length ? '<h2>Aussi sur la photo</h2>' : '') + A.autres.map((r, i) => { const o = info(r.x); r.v ??= mini(r.z); return `<button class="res" data-z="${i}"><img src="${r.v}" alt="" width="48" height="48"><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') + (A.reste ? `<p>Recherche d’autres objets… ${9 - A.reste} sur 9</p>` : '');
+}
 function mini(q) { // vignette redressee, pour l'affichage
   const o = new Float32Array(3 * 224 * 224); redresse(q, o, 0);
   const c = document.createElement('canvas'); c.width = c.height = 224; const x = c.getContext('2d'), d = x.createImageData(224, 224), n = 224 * 224;
@@ -244,18 +283,18 @@ function mini(q) { // vignette redressee, pour l'affichage
   return e.toDataURL('image/jpeg', .8);
 }
 $('ident').onclick = () => lance($('ident'));
-let occupe = false;
+let occupe = false, grande = '';
 async function lance(b) {
   if (!matS || occupe) return;
   const t = b.textContent; occupe = true; b.disabled = true; b.textContent = 'Analyse…'; await new Promise(r => setTimeout(r, 40));
-  try { analyse = await identifie(quad); vignette = mini(quad); filtre = 'T'; liste(); aller('liste'); }
+  try { analyse = await identifie(quad); vignette = grande = mini(quad); filtre = 'T'; liste(); aller('liste'); const o = hits[0] && info(hits[0].x); analyse.premier = o && hits[0].n ? o.nom + '|' + o.plat : ''; parcours(analyse, quad.slice()); }
   catch (e) { (ici === 'cadre' ? $('cadre').querySelector('p') : $('etat')).textContent = "L'analyse a échoué : " + (e?.message || e); }
   occupe = false; b.disabled = false; b.textContent = t; pret();
 }
 
 /* ---------- Resultats ---------- */
 const fmat = i => { const [g, nom, marque, plat, an, infos, r] = mat.objets[i]; return { type: g === 'C' ? 'Console' : 'Accessoire', nom, ed: marque, plat, an, infos, url: r?.[0], credit: r ? [r[2], r[3], 'Wikimedia Commons'].filter(Boolean).join(', ') : '', couleur: couleur(g) }; };
-const couleur = g => { const c = mat.cv[g].map((w, i) => [scal(analyse.c, 0, w, 0, w.length), i]).sort((a, b) => b[0] - a[0]); return mat.couleurs[c[0][1]]; };
+const couleur = (g, v) => { const c = mat.cv[g].map((w, i) => [scal(v || analyse.c, 0, w, 0, w.length), i]).sort((a, b) => b[0] - a[0]); return mat.couleurs[c[0][1]]; };
 const jeu = (L, i) => { const [t, p, r, an, ed, dev, g, f] = L[i]; return { type: 'Jeu', nom: t, plat: games.plats[p], region: r, an, ed, dev, genre: g, url: f ? 'https://raw.githubusercontent.com/libretro-thumbnails/' + games.depots[p].replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(f) + '.png' : '' }; };
 const info = x => typeof x.mat === 'number' ? fmat(x.mat) : typeof x === 'number' ? jeu(games.jeux, x) : typeof x.txt === 'number' ? jeu(games.textes, x.txt)
   : { type: x.type, nom: x.nom, plat: x.plat, an: x.an, infos: x.info, url: x.photo, id: x.id };
@@ -273,26 +312,32 @@ function liste() {
   $('liste').innerHTML = `<h1>${rien ? 'Objet non reconnu' : ['Pas sûr du tout', 'À confirmer', 'Trouvé'][n]}</h1>
   ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera meilleur.</p>' : ''}
   <div class="tabs" role="group" aria-label="Type d’objet">${[['T', 'Tout'], ['J', 'Jeux'], ['C', 'Consoles'], ['A', 'Accessoires']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === filtre}">${t}</button>`).join('')}</div>` +
-    hits.map((r, i) => { const o = info(r.x); return `<button class="res" data-i="${i}"><i>${i + 1}</i><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat, region(o.region)].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') +
+    hits.map((r, i) => { const o = info(r.x); return `<button class="res" data-i="${i}"><i>${i + 1}</i><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat, region(o.region)].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') + '<div id="autres" class="v" style="min-height:0;padding:0"></div>' +
     `<div class="r"><button data-c>Ajuster le cadre</button><button data-n>Ajouter l’objet</button></div><button class="go" data-v>Nouvelle photo</button>`;
+  if (analyse.autres) autres();
 }
 $('liste').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.t) { filtre = d.t; liste(); } else if (d.i) { fiche(hits[+d.i]); aller('fiche'); } else if ('c' in d) { reglage = true; aller('cadre'); }
+  if (d.t) { filtre = d.t; liste(); } else if (d.i) { vignette = grande; fiche(hits[+d.i]); aller('fiche'); }
+  else if (d.z) { const r = analyse.autres[+d.z]; vignette = r.v; fiche(r); aller('fiche'); } else if ('c' in d) { reglage = true; aller('cadre'); }
   else if ('n' in d) { $('ajout').reset(); $('a_type').value = analyse.jeu ? 'Jeu' : analyse.T.C > analyse.T.A ? 'Console' : 'Accessoire'; $('aerr').textContent = ''; aller('ajout'); }
   else if ('v' in d) aller('vue');
 };
+let zone = null;
 function fiche(R) {
-  const o = info(R.x), L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Couleur probable', o.couleur]].filter(l => l[1]);
+  zone = R.z || zone;
+  const o = info(R.x); if (o.couleur && R.c?.length) o.couleur = couleur(o.type === 'Console' ? 'C' : 'A', R.c);
+  const L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Couleur probable', o.couleur]].filter(l => l[1]);
   $('fiche').innerHTML = `<h2>${esc(o.nom)}</h2><p><b>${avis(R)}</b></p>
   <div class="duo"><figure><img src="${vignette}" alt="Ta photo">Ta photo</figure><figure id="ref"><img alt="Référence"><span>Référence</span>${o.credit ? `<small style="display:block">${esc(o.credit)}</small>` : ''}</figure></div>
   <dl>${L.map(l => `<div><dt>${l[0]}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>${o.infos ? `<p class="note" style="white-space:pre-wrap">${esc(o.infos)}</p>` : ''}
-  <div class="r"><button data-back>Autres résultats</button>${o.id ? `<button data-x="${esc(o.id)}">Supprimer</button>` : ''}</div><button class="go" data-v>Nouvelle photo</button>`;
+  ${R.z ? '<button data-g>Analyser seulement cet objet</button>' : ''}<div class="r"><button data-back>Autres résultats</button>${o.id ? `<button data-x="${esc(o.id)}">Supprimer</button>` : ''}</div><button class="go" data-v>Nouvelle photo</button>`;
   const f = $('ref').querySelector('img'); f.onerror = () => { f.remove(); if ($('ref')) $('ref').querySelector('span').textContent = o.url ? 'Image de référence visible avec une connexion internet.' : 'Pas d’image de référence.'; }; if (o.url) f.src = o.url; else f.onerror();
 }
 $('fiche').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('v' in b.dataset) aller('vue');
+  else if ('g' in b.dataset) { quad = zone.map(p => p.slice()); reglage = true; aller('cadre'); }
   else if (b.dataset.x) {
     if (b.textContent !== 'Confirmer') { b.textContent = 'Confirmer'; return; }
     try { await op('readwrite', s => s.delete(b.dataset.x)); perso = perso.filter(p => p.id !== b.dataset.x); etat(); aller('vue'); } catch { b.textContent = 'Échec, réessaie'; }

@@ -72,6 +72,26 @@ with sync_playwright() as p:
             g.screenshot(path='rapport/3-fiche-jeu.png')
             g.evaluate('retour()')
         g.click('#liste [data-v]')
+    t = v = n_ = 0
+    for n, (f, K) in enumerate(json.load(open('cache/essai/montages.json'))):
+        g.set_input_files('#file', f)
+        g.wait_for_selector('#liste:not([hidden])', timeout=60000)
+        d = time.time()
+        g.wait_for_function("analyse.reste === 0", timeout=120000)
+        N = g.eval_on_selector_all('.res[data-z] b', 'e=>e.map(x=>x.textContent)') + g.eval_on_selector_all('.res[data-i] b', 'e=>e.slice(0,1).map(x=>x.textContent)')
+        t += len(K)
+        n_ += len(set(N))
+        v += len(set(N) & set(K))
+        dit(f'montage {time.time() - d:.1f} s', K, '->', N)
+        if n == 0:
+            g.screenshot(path='rapport/6-plusieurs.png', full_page=True)
+            if g.query_selector('[data-z]'):
+                g.click('[data-z]')
+                g.wait_for_timeout(1500)
+                g.screenshot(path='rapport/7-fiche-zone.png', full_page=True)
+                g.evaluate('retour()')
+        g.click('#liste [data-v]')
+    dit('plusieurs objets : trouves', v, 'sur', t, ', affiches', n_)
     dit('jeux : premier', un, 'dans la liste', cinq, 'sur', len(B))
     # Ajout d'un objet personnel, puis retrouvaille apres redemarrage.
     g.set_input_files('#file', L[0][0])
