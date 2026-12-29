@@ -1,0 +1,311 @@
+"""Fabrique la reconnaissance du materiel (consoles, accessoires). Tourne dans GitHub Actions.
+
+Chaque objet du catalogue recoit un vecteur : sa description lue par un modele image-texte,
+combinee a des photos Wikimedia Commons quand il y en a. Les photos ne sont pas distribuees,
+seulement leurs empreintes. Une partie des photos est mise de cote pour mesurer le resultat.
+"""
+import collections
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import unicodedata
+import urllib.parse
+import urllib.request
+
+import numpy as np
+import onnxruntime as ort
+from huggingface_hub import hf_hub_download
+from PIL import Image
+from transformers import AutoTokenizer
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+WWW = os.path.join(ICI, '..', 'www')
+CACHE = os.path.join(ICI, '..', 'cache')
+RAP = os.path.join(ICI, '..', 'rapport')
+UA = {'User-Agent': 'scanner-retro/0.2 (https://github.com/MrSamafu/scanner-retro)'}
+os.makedirs(CACHE, exist_ok=True)
+os.makedirs(RAP, exist_ok=True)
+MODELES = {
+    'clip-b32': ('Xenova/clip-vit-base-patch32', 77, [.48145466, .4578275, .40821073], [.26862954, .26130258, .27577711]),
+    'clip-b16': ('Xenova/clip-vit-base-patch16', 77, [.48145466, .4578275, .40821073], [.26862954, .26130258, .27577711]),
+    'siglip-b16': ('Xenova/siglip-base-patch16-224', 64, [.5] * 3, [.5] * 3),
+}
+GABARITS = ['a photo of a {}.', 'a close-up photo of a {} on a table.', 'a {}, video game hardware.', 'a photo of a used {} held in a hand.']
+COULEURS = [('noir', 'black'), ('blanc', 'white'), ('gris', 'grey'), ('rouge', 'red'), ('bleu', 'blue'), ('vert', 'green'),
+            ('jaune', 'yellow'), ('orange', 'orange'), ('violet', 'purple'), ('rose', 'pink'), ('doré', 'gold'), ('transparent', 'translucent')]
+lignes = []
+
+
+def dit(*a):
+    t = ' '.join(map(str, a))
+    print(t, flush=True)
+    lignes.append(t)
+    open(os.path.join(RAP, 'materiel.txt'), 'w').write('\n'.join(lignes) + '\n')
+
+
+def nz(x):
+    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-9)
+
+
+def catalogue():
+    r = []
+    for l in open(os.path.join(ICI, 'catalogue.txt'), encoding='utf8'):
+        l = l.rstrip('\n')
+        if l and l[0] != '#':
+            c = l.split('|')
+            assert len(c) == 8, l
+            d = dict(zip(['type', 'nom', 'marque', 'plat', 'an', 'en', 'q', 'info'], c + [''] * 8))
+            if d['type'] in 'CA' and not d['q']:
+                d['q'] = d['nom']
+            r.append(d)
+    return r
+
+
+def lire(url, essais=5):
+    for k in range(essais):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(int(e.headers.get('Retry-After') or 0) or 5 * (k + 1))
+        except OSError:
+            time.sleep(3)
+    return None
+
+
+def mots(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    return re.findall(r'[a-z]+|\d+', s)
+
+
+EXCLU = set('logo icon screenshot pcb motherboard mainboard board inside internals teardown svg diagram schematic advertisement ad '
+            'chart sales map store shop booth event expo conference people playing cosplay box boxes packaging manual cake'.split())
+
+
+def photos(it):
+    """Photos Commons dont le titre contient tous les mots recherches : etiquette independante du modele."""
+    f = os.path.join(CACHE, hashlib.md5(it['q'].encode()).hexdigest() + '.json')
+    if os.path.exists(f):
+        L = json.load(open(f))
+    else:
+        u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(dict(
+            action='query', format='json', generator='search', gsrnamespace=6, gsrlimit=30, gsrsearch=it['q'] + ' filetype:bitmap',
+            prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|Artist'))
+        d = json.loads(lire(u) or b'{}')
+        L = []
+        for p in sorted(d.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99)):
+            i = (p.get('imageinfo') or [{}])[0]
+            if i.get('mime') in ('image/jpeg', 'image/png') and i.get('width', 0) >= 300 and i.get('thumburl'):
+                m = i.get('extmetadata', {})
+                a = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.get('Artist', {}).get('value', ''))).strip()[:60]
+                L.append(dict(t=p['title'][5:], u=i['thumburl'], page=i['descriptionurl'], lic=m.get('LicenseShortName', {}).get('value', ''), aut=a))
+        json.dump(L, open(f, 'w'))
+        time.sleep(.3)
+    q = set(mots(it['q']))
+    r = []
+    for p in L:
+        t = set(mots(p['t']))
+        colle = ''.join(mots(p['t']))
+        if t & EXCLU or not all(m in t or (len(m) > 3 and m in colle) for m in q):
+            continue
+        r.append(p)
+    return r[:12]
+
+
+def image(p):
+    f = os.path.join(CACHE, hashlib.md5(p['u'].encode()).hexdigest() + '.jpg')
+    if not os.path.exists(f):
+        d = lire(p['u'])
+        time.sleep(.1)
+        if not d:
+            return None
+        try:
+            im = Image.open(io.BytesIO(d)).convert('RGBA')
+        except Exception:
+            return None
+        bg = Image.new('RGBA', im.size, 'white')
+        bg.alpha_composite(im)
+        bg.convert('RGB').save(f, quality=90)
+    return f
+
+
+def carre(f):
+    im = Image.open(f).convert('RGB')
+    c = max(im.size)
+    o = Image.new('RGB', (c, c), (127, 127, 127))
+    o.paste(im, ((c - im.width) // 2, (c - im.height) // 2))
+    return np.asarray(o.resize((224, 224), Image.BICUBIC), dtype='f4')
+
+
+class Modele:
+    def __init__(self, nom):
+        self.depot, self.long, self.m, self.s = MODELES[nom]
+        self.f = hf_hub_download(self.depot, 'onnx/vision_model_quantized.onnx')
+        self.v = ort.InferenceSession(self.f)
+        self.t = ort.InferenceSession(hf_hub_download(self.depot, 'onnx/text_model_quantized.onnx'))
+        self.tok = AutoTokenizer.from_pretrained(self.depot)
+        self.sortie = self.choix(self.v)
+
+    @staticmethod
+    def choix(s):
+        n = [o.name for o in s.get_outputs()]
+        return next(x for x in ('image_embeds', 'text_embeds', 'pooler_output') if x in n)
+
+    def textes(self, L):
+        r = []
+        noms = {i.name for i in self.t.get_inputs()}
+        for x in L:
+            e = self.tok(x, padding='max_length' if self.long == 64 else False, truncation=True, max_length=self.long, return_tensors='np')
+            d = {k: v.astype('i8') for k, v in e.items() if k in noms}
+            if 'attention_mask' in noms and 'attention_mask' not in d:
+                d['attention_mask'] = np.ones_like(d['input_ids'])
+            r.append(self.t.run([self.choix(self.t)], d)[0][0])
+        return nz(np.array(r))
+
+    def images(self, F):
+        r = []
+        for f in F:
+            x = ((carre(f) / 255 - self.m) / self.s).astype('f4').transpose(2, 0, 1)[None]
+            r.append(self.v.run([self.sortie], {'pixel_values': x})[0][0])
+        return nz(np.array(r))
+
+
+C = catalogue()
+dit(f'{len(C)} entrees :', dict(collections.Counter(c['type'] for c in C)))
+vus, P = {}, []
+for i, c in enumerate(C):
+    if c['q']:
+        for p in photos(c):
+            f = image(p)
+            if f:
+                P.append((i, p, f))
+                vus.setdefault(p['u'], set()).add(i)
+# Une photo trouvee pour plusieurs objets va au plus precis (recherche la plus longue).
+best = {u: max(s, key=lambda i: len(mots(C[i]['q']))) for u, s in vus.items()}
+P = [x for x in P if best[x[1]['u']] == x[0]]
+Y = np.array([x[0] for x in P])
+dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo')
+rang = collections.Counter()
+essai = []
+for i in Y:
+    rang[i] += 1
+    essai.append(rang[i] % 3 == 0)  # une photo sur trois sert de test
+essai = np.array(essai)
+noms = [c['nom'] for c in C]
+types = np.array([c['type'] for c in C])
+
+
+def poids(T, V, masque, b):
+    mt, mi = T.mean(0), V[masque].mean(0)
+    W = []
+    for i in range(len(C)):
+        k = masque & (Y == i)
+        # Sans photo : la description, deplacee vers l'espace des images.
+        img = nz(V[k].mean(0)) if k.any() else nz(T[i] - mt + mi)
+        W.append((1 - b) * (T[i] - mt) + b * (img - mi))
+    return np.array(W)
+
+
+def mesure(S, y):
+    o = np.argsort(-S, 1)
+    return np.mean(o[:, 0] == y), np.mean([a in b[:5] for a, b in zip(y, o)])
+
+
+res = {}
+for nom in MODELES:
+    try:
+        t0 = time.time()
+        m = Modele(nom)
+        T = nz(np.mean([m.textes([g.format(c['en']) for c in C]) for g in GABARITS], 0))
+        t1 = time.time()
+        V = m.images([x[2] for x in P])
+        ms = (time.time() - t1) / len(P) * 1000
+        a = mesure(V[essai] @ (T - T.mean(0)).T, Y[essai])
+        dit(f'{nom:11} {os.path.getsize(m.f) / 1e6:.0f} Mo, {ms:.0f} ms/image | description seule : top1 {a[0]:.0%} top5 {a[1]:.0%}')
+        for b in (.3, .5, .7, .85):
+            r = mesure(V[essai] @ poids(T, V, ~essai, b).T, Y[essai])
+            dit(f'{"":11} avec photos {b:.2f} : top1 {r[0]:.0%} top5 {r[1]:.0%}')
+            res[nom, b] = (r[1] + r[0], m, T, V)
+    except Exception as e:
+        dit(nom, 'ECHEC', repr(e)[:300])
+if not res:
+    sys.exit(1)
+# A resultat proche (1 point), le modele le plus rapide l'emporte.
+mx = max(v[0] for v in res.values())
+rapide = list(MODELES)
+(nom, b) = min((k for k, v in res.items() if v[0] >= mx - .02), key=lambda k: (rapide.index(k[0]), -res[k][0]))
+_, m, T, V = res[nom, b]
+dit('CHOIX', nom, b, 'essai sur', int(essai.sum()), 'photos')
+W = poids(T, V, ~essai, b)
+S = V[essai] @ W.T
+# Echelle des probabilites : celle qui decrit le mieux les photos de test.
+nll = {}
+for e in (10, 15, 20, 30, 40, 60, 80, 120, 160):
+    z = S * e
+    z -= z.max(1, keepdims=True)
+    nll[e] = -np.mean(z[np.arange(len(z)), Y[essai]] - np.log(np.exp(z).sum(1)))
+ech = min(nll, key=nll.get)
+z = np.exp(S * ech - (S * ech).max(1, keepdims=True))
+pr = z / z.sum(1, keepdims=True)
+o = np.argsort(-S, 1)
+ok = o[:, 0] == Y[essai]
+for s in (.3, .5, .7):
+    k = pr.max(1) >= s
+    dit(f'probabilite >= {s} : {k.mean():.0%} des photos, juste {ok[k].mean() if k.any() else 0:.0%}')
+dit('bon type (console / accessoire / jeu / autre) :', f'{np.mean(types[o[:, 0]] == types[Y[essai]]):.0%}')
+for j, i in enumerate(Y[essai]):
+    if noms[i] in ('Manette Xbox One', 'Manette Xbox Series'):
+        dit('  ', noms[i], '->', [noms[x] for x in o[j][:5]])
+dit('Erreurs :')
+F = [x for x, e in zip(P, essai) if e]
+for j in np.where(~ok)[0][:60]:
+    dit('  ', noms[Y[essai][j]], '->', [noms[x] for x in o[j][:3]], '|', F[j][1]['t'][:60])
+
+# Couleur : description de l'objet dans chaque couleur, comparee a la moyenne des couleurs.
+gen = {'C': 'video game console', 'A': 'game controller'}
+CV = {t: nz(np.array([m.textes([f'a photo of a {c[1]} {g}.', f'a {c[1]} colored {g}'])[:].mean(0) for c in COULEURS])) for t, g in gen.items()}
+n = g = 0
+for (i, p, f), v in zip(P, V):
+    t = set(mots(p['t']))
+    k = [j for j, c in enumerate(COULEURS) if c[1] in t or (c[1] == 'grey' and 'gray' in t)]
+    if len(k) == 1 and C[i]['type'] in CV and not set(mots(C[i]['q'])) & {COULEURS[k[0]][1]}:
+        q = CV[C[i]['type']]
+        n += 1
+        g += int(np.argmax((q - q.mean(0)) @ v) == k[0])
+dit(f'couleur juste : {g}/{n} photos dont le titre donne la couleur')
+
+# Livraison : toutes les photos servent, test compris.
+W = poids(T, V, np.ones(len(P), bool), b)
+q = np.abs(W).max() / 127
+W8 = np.round(W / q).astype('i1')
+W8.tofile(os.path.join(WWW, 'materiel.bin'))
+objets = []
+for i, c in enumerate(C):
+    r = None
+    k = np.where(Y == i)[0]
+    if len(k):
+        # Photo de reference : bien reconnue par le modele, pour eviter un titre trompeur.
+        s = V[k] @ W.T
+        j = max(range(len(k)), key=lambda a: s[a][i] - np.delete(s[a], i).max())
+        p = P[k[j]][1]
+        r = [p['u'], p['page'], p['aut'], p['lic']]
+    objets.append([c['type'], c['nom'], c['marque'], c['plat'], c['an'], c['info'], r])
+json.dump(dict(modele=nom, dim=int(W.shape[1]), pas=float(q), ech=ech, moy=m.m, ect=m.s, sortie=m.sortie, objets=objets,
+               mi=[round(float(x), 5) for x in V.mean(0)], couleurs=[c[0] for c in COULEURS],
+               cv={t: np.round(a - a.mean(0), 5).tolist() for t, a in CV.items()}),
+          open(os.path.join(WWW, 'materiel.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+shutil.copyfile(m.f, os.path.join(WWW, 'materiel.onnx'))
+dit('sha256', hashlib.sha256(open(m.f, 'rb').read()).hexdigest(), m.depot)
+# Quelques photos pour l'essai de l'interface.
+os.makedirs(os.path.join(CACHE, 'essai'), exist_ok=True)
+L = []
+for j, i in enumerate(Y[essai]):
+    if (noms[i] == 'Manette Xbox One' or j % max(1, len(F) // 14) == 0) and len(L) < 20:
+        L.append([os.path.relpath(F[j][2], os.path.join(ICI, '..')), noms[i]])
+json.dump(L, open(os.path.join(CACHE, 'essai', 'liste.json'), 'w'))

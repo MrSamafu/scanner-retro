@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Scanner rétro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Unbounded;font-weight:800;src:url(unbounded.woff2)}
+:root{--bg:#ffd21f;--ink:#16140a;--card:#fff;--soft:#fff1ad;--act:#0a3fd6;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1806;--ink:#fff3bf;--card:#2b270f;--soft:#3a3414;--act:#8fb0ff;--on:#0b1433}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.12;margin:0;overflow-wrap:anywhere}h1{font-size:23px}h2{font-size:22px}p{margin:0}
+button{font:700 16px/1.2 system-ui,sans-serif;min-height:50px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+.go{background:var(--act);border-color:var(--act);color:var(--on)}button:disabled{opacity:.45}
+input,textarea,select{font:16px system-ui,sans-serif;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.v{min-height:100%;padding:16px;display:flex;flex-direction:column;gap:14px}.r{display:flex;gap:10px}.r>*{flex:1}
+#vue{height:100%}.box{position:relative;flex:1;min-height:200px;background:#0c0c10;border-radius:16px;overflow:hidden;touch-action:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#guide{position:absolute;inset:0;margin:auto;border:4px solid #ffd21f;border-radius:6px;box-shadow:0 0 0 999px #0007}
+#cmsg{position:absolute;inset:auto 16px 16px;color:#fff;text-align:center;font-weight:600;text-shadow:0 1px 3px #000}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.res{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;width:100%}
+.res i{font:800 18px Unbounded,sans-serif;width:22px}.res small{display:block;font-weight:400;font-size:14px}.res b{font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo figure{margin:0;background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:14px}.duo img{width:100%;height:170px;object-fit:contain}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--card);border-radius:16px;padding:16px}dt{font-size:14px;opacity:.75}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px}.tabs button{flex:none;min-height:44px;padding:8px 14px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px}
+</style></head><body>
+
+<main class="v" id="vue"><h1>Scanner rétro</h1>
+ <div class="box"><video id="cam" playsinline muted autoplay></video><div id="guide"></div><p id="cmsg">Ouverture de l'appareil photo…</p></div>
+ <div class="r" role="group" aria-label="Format du cadre"><button data-f="0.75">Portrait</button><button data-f="1">Carré</button><button data-f="1.38">Paysage</button></div>
+ <div class="r"><button id="gal">Galerie</button><button class="go" id="shot" disabled>Photographier</button></div>
+ <p id="etat" role="status">Chargement de la base…</p><input type="file" id="file" accept="image/*" hidden></main>
+
+<main class="v" id="cadre" style="height:100%" hidden><h1>Ajuste les coins</h1><p>Pour une boîte, place les 4 points sur ses coins. Pour une console ou un accessoire, entoure l’objet.</p>
+ <div class="box" id="cbox"><canvas id="cv"></canvas></div>
+ <div class="r"><button data-back>Retour</button><button id="tour">Pivoter</button><button class="go" id="ident">Identifier</button></div></main>
+
+<main class="v" id="liste" hidden></main>
+<main class="v" id="fiche" hidden></main>
+
+<form class="v" id="ajout" hidden><h1>Ajouter cet objet</h1><p>L'appli le reconnaîtra ensuite sur ce téléphone. Utile pour vos consoles et accessoires.</p>
+ <label>Type<select id="a_type"><option>Console</option><option>Accessoire</option><option>Jeu</option></select></label>
+ <label>Nom<input id="a_nom" required maxlength="120"></label><label>Plateforme<input id="a_plat" maxlength="80"></label>
+ <label>Année<input id="a_an" maxlength="20"></label><label>Informations<textarea id="a_info" rows="4" maxlength="2000"></textarea></label>
+ <div class="r"><button type="button" data-back>Retour</button><button class="go">Enregistrer</button></div><p id="aerr" role="status"></p></form>
+
+<script src="ort.wasm.min.js"></script>
+<script src="app.js"></script></body></html>

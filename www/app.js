@@ -1,0 +1,262 @@
+'use strict';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const DIM = 512, SUR = 0.45, PEUT = 0.28;
+let mat = null, matW = null, matS = null, filtre = 'T', analyse = null, reglage = false;
+let session, games, vecs, perso = [], stream = null, fmt = 0.75;
+let img = null, quad = null, disp = null, drag = -1, vignette = '', hits = [];
+
+/* ---------- Navigation ---------- */
+const PRE = { cadre: 'vue', liste: 'vue', fiche: 'liste', ajout: 'liste' };
+let ici = 'vue';
+function aller(v) {
+  ici = v;
+  for (const k of ['vue', 'cadre', 'liste', 'fiche', 'ajout']) $(k).hidden = k !== v;
+  scrollTo(0, 0);
+  if (v === 'vue') { reglage = false; camera(); } else arretCamera();
+  if (v === 'cadre') dessine();
+}
+// Appelee par le bouton Retour d'Android : renvoie false s'il faut quitter l'appli.
+window.retour = () => { if (ici === 'vue') return false; aller(ici === 'cadre' && reglage ? 'liste' : PRE[ici]); return true; };
+addEventListener('click', e => { if (e.target.closest('[data-back]')) window.retour(); });
+
+/* ---------- References personnelles (IndexedDB) ---------- */
+const bdd = new Promise((ok, ko) => {
+  const r = indexedDB.open('scanner', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('perso', { keyPath: 'id' });
+  r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+});
+const op = async (mode, f) => {
+  const t = (await bdd).transaction('perso', mode), q = f(t.objectStore('perso'));
+  return new Promise((ok, ko) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => ko(t.error); });
+};
+
+/* ---------- Chargement ---------- */
+(async () => {
+  try {
+    ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href;
+    const buf = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.arrayBuffer(); });
+    const [m, v, g] = await Promise.all([buf('model.onnx'), buf('vecs.bin'), fetch('games.json').then(r => r.json())]);
+    session = await ort.InferenceSession.create(m, { executionProviders: ['wasm'] });
+    vecs = new Int8Array(v); games = g;
+    perso = await op('readonly', s => s.getAll()).catch(() => []);
+    const [mm, mw, mj] = await Promise.all([buf('materiel.onnx'), buf('materiel.bin'), fetch('materiel.json').then(r => r.json())]);
+    matS = await ort.InferenceSession.create(mm, { executionProviders: ['wasm'] }); matW = new Int8Array(mw); mat = mj;
+    etat(); pret();
+  } catch (e) {
+    $('etat').textContent = 'La base ne se charge pas. Mets à jour « Android System WebView » sur le Play Store. Détail : ' + (e?.message || e);
+  }
+})();
+const etat = () => $('etat').textContent = `${games.length.toLocaleString('fr-FR')} jaquettes, ${mat.objets.filter(o => 'CA'.includes(o[0])).length} consoles et accessoires` + (perso.length ? `, ${perso.length} à toi` : '');
+const pret = () => $('shot').disabled = !(matS && stream);
+
+/* ---------- Appareil photo ---------- */
+let essai = 0;
+async function camera() {
+  const n = ++essai;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (n !== essai || ici !== 'vue') { s.getTracks().forEach(t => t.stop()); return; }
+    stream = s; $('cam').srcObject = s; $('cmsg').textContent = '';
+  } catch { if (n === essai) $('cmsg').textContent = "Appareil photo indisponible. Autorise-le dans les réglages de l'appli, ou passe par la galerie."; }
+  pret();
+}
+function arretCamera() { essai++; stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').srcObject = null; pret(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) arretCamera(); else if (ici === 'vue') camera(); });
+function guide() {
+  const b = $('guide').parentElement.getBoundingClientRect(), w = Math.min(b.width * .8, b.height * .8 * fmt);
+  $('guide').style.width = w + 'px'; $('guide').style.height = w / fmt + 'px';
+  for (const x of document.querySelectorAll('[data-f]')) { const a = +x.dataset.f === fmt; x.setAttribute('aria-pressed', a); x.style.background = a ? 'var(--ink)' : ''; x.style.color = a ? 'var(--bg)' : ''; }
+}
+for (const x of document.querySelectorAll('[data-f]')) x.onclick = () => { fmt = +x.dataset.f; guide(); };
+const ro = new ResizeObserver(() => { if (ici === 'vue') guide(); else if (ici === 'cadre') dessine(); });
+ro.observe($('guide').parentElement); ro.observe($('cbox'));
+
+function toile(src, w, h) {
+  const k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+$('shot').onclick = () => {
+  const v = $('cam'); if (!v.videoWidth) return;
+  const b = v.getBoundingClientRect(), g = $('guide').getBoundingClientRect();
+  img = toile(v, v.videoWidth, v.videoHeight);
+  // Le cadre jaune a l'ecran, converti en pixels de l'image (video en object-fit: cover).
+  const k = Math.max(b.width / img.width, b.height / img.height);
+  const X = x => (x - b.left - (b.width - img.width * k) / 2) / k, Y = y => (y - b.top - (b.height - img.height * k) / 2) / k;
+  quad = [[X(g.left), Y(g.top)], [X(g.right), Y(g.top)], [X(g.right), Y(g.bottom)], [X(g.left), Y(g.bottom)]];
+  lance($('shot'));
+};
+$('gal').onclick = () => { if (matS) $('file').click(); };
+const coinsParDefaut = () => { const a = img.width * .06, b = img.height * .06; quad = [[a, b], [img.width - a, b], [img.width - a, img.height - b], [a, img.height - b]]; };
+$('file').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const u = URL.createObjectURL(f), i = new Image();
+  i.onload = () => { img = toile(i, i.naturalWidth, i.naturalHeight); URL.revokeObjectURL(u); coinsParDefaut(); lance($('gal')); };
+  i.onerror = () => { URL.revokeObjectURL(u); $('etat').textContent = "Cette image n'est pas lisible."; };
+  i.src = u;
+};
+$('tour').onclick = () => {
+  const c = document.createElement('canvas'), h = img.height; c.width = h; c.height = img.width;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.translate(h, 0); x.rotate(Math.PI / 2); x.drawImage(img, 0, 0);
+  const q = quad.map(([a, b]) => [h - b, a]); img = c; quad = [q[3], q[0], q[1], q[2]]; dessine();
+};
+
+/* ---------- Reglage des coins ---------- */
+function dessine() {
+  if (!img) return;
+  const c = $('cv'), b = $('cbox').getBoundingClientRect(), r = devicePixelRatio || 1, m = 22; if (!b.width) return;
+  c.width = b.width * r; c.height = b.height * r;
+  const k = Math.min((b.width - 2 * m) / img.width, (b.height - 2 * m) / img.height), ox = (b.width - img.width * k) / 2, oy = (b.height - img.height * k) / 2;
+  disp = { k, ox, oy };
+  const x = c.getContext('2d'); x.scale(r, r); x.drawImage(img, ox, oy, img.width * k, img.height * k);
+  const p = quad.map(([a, d]) => [ox + a * k, oy + d * k]);
+  x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.strokeStyle = '#ffd21f'; x.lineWidth = 3; x.stroke();
+  for (const q of p) { x.beginPath(); x.arc(...q, 15, 0, 7); x.fillStyle = '#ffd21f66'; x.fill(); x.stroke(); }
+  if (drag >= 0) { // loupe, dans le coin oppose au doigt
+    const [a, d] = quad[drag], R = 58, cx = p[drag][0] < b.width / 2 ? b.width - R - 8 : R + 8, cy = R + 8, z = k * 3;
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = '#0c0c10'; x.fill(); x.clip();
+    x.drawImage(img, cx - a * z, cy - d * z, img.width * z, img.height * z); x.restore();
+    x.beginPath(); x.arc(cx, cy, R, 0, 7); x.moveTo(cx - 14, cy); x.lineTo(cx + 14, cy); x.moveTo(cx, cy - 14); x.lineTo(cx, cy + 14); x.stroke();
+  }
+}
+let dec = [0, 0];
+const pt = e => { const b = $('cbox').getBoundingClientRect(); return [(e.clientX - b.left - disp.ox) / disp.k, (e.clientY - b.top - disp.oy) / disp.k]; };
+$('cbox').onpointerdown = e => {
+  const p = pt(e), d = quad.map(q => Math.hypot(q[0] - p[0], q[1] - p[1])), i = d.indexOf(Math.min(...d));
+  if (d[i] * disp.k > 90) return;
+  drag = i; dec = [quad[i][0] - p[0], quad[i][1] - p[1]]; $('cbox').setPointerCapture(e.pointerId); dessine();
+};
+$('cbox').onpointermove = e => { if (drag < 0) return; const p = pt(e); quad[drag] = [Math.min(img.width, Math.max(0, p[0] + dec[0])), Math.min(img.height, Math.max(0, p[1] + dec[1]))]; dessine(); };
+$('cbox').onpointerup = $('cbox').onpointercancel = () => { drag = -1; dessine(); };
+
+/* ---------- Empreinte et comparaison ---------- */
+// Homographie du carre unite vers le quadrilatere q.
+function homographie(q) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const a = x1 - x2, b = x3 - x2, c = y1 - y2, d = y3 - y2, D = a * d - b * c || 1e-9, g = (sx * d - b * sy) / D, h = (a * sy - sx * c) / D;
+  return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
+}
+// Redresse la jaquette en 224x224, avec sx x sx echantillons par pixel. Renvoie des plans R, V, B.
+function redresse(q, out, o0) {
+  const N = 224, W = img.width, H = img.height, d = redresse.src === img ? redresse.d : (redresse.src = img, redresse.d = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data);
+  const m = homographie(q), cote = Math.max(...q.map((p, i) => Math.hypot(p[0] - q[(i + 1) % 4][0], p[1] - q[(i + 1) % 4][1]))), S = Math.min(6, Math.max(2, Math.ceil(cote / N)));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let R = 0, G = 0, B = 0;
+    for (let t = 0; t < S; t++) for (let s = 0; s < S; s++) {
+      const u = (i + (s + .5) / S) / N, v = (j + (t + .5) / S) / N, w = m[6] * u + m[7] * v + 1;
+      const x = Math.min(W - 1.001, Math.max(0, (m[0] * u + m[1] * v + m[2]) / w - .5)), y = Math.min(H - 1.001, Math.max(0, (m[3] * u + m[4] * v + m[5]) / w - .5));
+      const xi = x | 0, yi = y | 0, fx = x - xi, fy = y - yi, p = (yi * W + xi) * 4, r = p + W * 4;
+      const a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, e = fx * fy;
+      R += d[p] * a + d[p + 4] * b + d[r] * c + d[r + 4] * e; G += d[p + 1] * a + d[p + 5] * b + d[r + 1] * c + d[r + 5] * e; B += d[p + 2] * a + d[p + 6] * b + d[r + 2] * c + d[r + 6] * e;
+    }
+    const n = S * S, o = o0 + j * N + i; out[o] = R / n; out[o + N * N] = G / n; out[o + 2 * N * N] = B / n;
+  }
+}
+const serre = (q, k) => { const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4; return q.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+const scal = (v, o, w, p, n) => { let s = 0; for (let k = 0; k < n; k++) s += v[o + k] * w[p + k]; return s; };
+async function jaquettes(q) {
+  const V = [1, .93], T = 3 * 224 * 224, a = new Float32Array(T * V.length);
+  V.forEach((k, i) => redresse(serre(q, k), a, i * T)); // second cadrage plus serre : tolere un cadre un peu large
+  const v = (await session.run({ x: new ort.Tensor('float32', a, [V.length, 3, 224, 224]) })).v.data, l = [];
+  for (let i = 0; i < games.length; i++) {
+    let n = 0; for (let k = 0; k < DIM; k++) n += vecs[i * DIM + k] ** 2;
+    l.push([Math.max(scal(v, 0, vecs, i * DIM, DIM), scal(v, DIM, vecs, i * DIM, DIM)) / Math.sqrt(n), i]);
+  }
+  l.sort((x, y) => y[0] - x[0]);
+  return { v: Array.from(v.slice(0, DIM)), l: l.slice(0, 6) };
+}
+// Materiel : region carree autour du cadre, lue par le modele image-texte.
+async function materiel(q) {
+  const N = 224, X = q.map(p => p[0]), Y = q.map(p => p[1]), l = Math.min(...X), r = Math.max(...X), t = Math.min(...Y), b = Math.max(...Y), S = Math.max(r - l, b - t) * 1.04;
+  const faire = n => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#7f7f7f'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; return [c, x]; };
+  const [g, gx] = faire(N * 2), k = N * 2 / S; gx.drawImage(img, ((S - r - l) / 2) * k, ((S - b - t) / 2) * k, img.width * k, img.height * k);
+  const [, px] = faire(N); px.drawImage(g, 0, 0, N, N);
+  const d = px.getImageData(0, 0, N, N).data, a = new Float32Array(3 * N * N);
+  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) a[c * N * N + i] = (d[i * 4 + c] / 255 - mat.moy[c]) / mat.ect[c];
+  const D = mat.dim, v = Float32Array.from((await matS.run({ pixel_values: new ort.Tensor('float32', a, [1, 3, N, N]) }))[mat.sortie].data.slice(0, D));
+  const n = Math.sqrt(scal(v, 0, v, 0, D)); for (let i = 0; i < D; i++) v[i] /= n;
+  const s = mat.objets.map((_, i) => scal(v, 0, matW, i * D, D) * mat.pas * mat.ech), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((x, y) => x + y);
+  return { v: Array.from(v), p: e.map(x => x / z) };
+}
+const centre = v => { const r = v.map((x, i) => x - mat.mi[i]), n = Math.hypot(...r); return r.map(x => x / n); };
+async function identifie(q) {
+  const j = await jaquettes(q), m = await materiel(q), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
+  mat.objets.forEach((o, i) => T[o[0]] += m.p[i]);
+  const h = mat.objets.map((o, i) => ({ g: o[0], s: m.p[i], x: { mat: i } })).filter(r => 'CA'.includes(r.g)).sort((a, b) => b.s - a.s);
+  const G = j.l.map(([s, x]) => ({ g: 'J', s, x }));
+  const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, moi: 1, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
+  return { v: j.v, c: m.v, T, h, G, moi, jeu: G[0].s >= SUR || (T.J > T.C + T.A && G[0].s >= PEUT) || T.J > .5 };
+}
+function mini(q) { // vignette redressee, pour l'affichage
+  const o = new Float32Array(3 * 224 * 224); redresse(q, o, 0);
+  const c = document.createElement('canvas'); c.width = c.height = 224; const x = c.getContext('2d'), d = x.createImageData(224, 224), n = 224 * 224;
+  for (let i = 0; i < n; i++) { d.data[i * 4] = o[i]; d.data[i * 4 + 1] = o[i + n]; d.data[i * 4 + 2] = o[i + 2 * n]; d.data[i * 4 + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  const r = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) || 1;
+  const e = document.createElement('canvas'); e.width = r > 1 ? 224 : Math.max(40, 224 * r); e.height = r > 1 ? Math.max(40, 224 / r) : 224; e.getContext('2d').drawImage(c, 0, 0, e.width, e.height);
+  return e.toDataURL('image/jpeg', .8);
+}
+$('ident').onclick = () => lance($('ident'));
+let occupe = false;
+async function lance(b) {
+  if (!matS || occupe) return;
+  const t = b.textContent; occupe = true; b.disabled = true; b.textContent = 'Analyse…'; await new Promise(r => setTimeout(r, 40));
+  try { analyse = await identifie(quad); vignette = mini(quad); filtre = 'T'; liste(); aller('liste'); }
+  catch (e) { (ici === 'cadre' ? $('cadre').querySelector('p') : $('etat')).textContent = "L'analyse a échoué : " + (e?.message || e); }
+  occupe = false; b.disabled = false; b.textContent = t; pret();
+}
+
+/* ---------- Resultats ---------- */
+const fmat = i => { const [g, nom, marque, plat, an, infos, r] = mat.objets[i]; return { type: g === 'C' ? 'Console' : 'Accessoire', nom, ed: marque, plat, an, infos, url: r?.[0], credit: r ? [r[2], r[3], 'Wikimedia Commons'].filter(Boolean).join(', ') : '', couleur: couleur(g) }; };
+const couleur = g => { const c = mat.cv[g].map((w, i) => [scal(analyse.c, 0, w, 0, w.length), i]).sort((a, b) => b[0] - a[0]); return mat.couleurs[c[0][1]]; };
+const info = x => typeof x.mat === 'number' ? fmat(x.mat) : typeof x === 'number'
+  ? (([t, p, r, an, ed, dev, g, j, s, n, pp]) => ({ type: 'Jeu', nom: t, plat: p, region: r, an, ed, dev, genre: g, joueurs: j, serie: s, url: 'https://raw.githubusercontent.com/libretro-thumbnails/' + pp.replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(n.replace(/[&*/:`<>?\\|"]/g, '_')) + '.png' }))(games[x])
+  : { type: x.type, nom: x.nom, plat: x.plat, an: x.an, infos: x.info, url: x.photo, id: x.id };
+const REG = { Europe: 'Europe', World: 'Monde', France: 'France', Germany: 'Allemagne', Spain: 'Espagne', Italy: 'Italie', 'United Kingdom': 'Royaume-Uni', Australia: 'Australie', USA: 'États-Unis', Japan: 'Japon' };
+const region = r => (r || '').split(', ').map(x => REG[x] || x).join(', ');
+const niveau = r => r.g === 'J' || r.moi ? (r.s >= SUR ? 2 : r.s >= PEUT ? 1 : 0) : r.s >= .5 ? 2 : r.s >= .15 ? 1 : 0;
+const avis = r => ['Peu probable', 'À confirmer', 'Très probable'][niveau(r)];
+function choix() {
+  const { h, G, moi, jeu } = analyse, f = l => l.filter(r => r.g === filtre).slice(0, 6);
+  if (filtre !== 'T') return [...f(moi), ...(filtre === 'J' ? G : f(h))].slice(0, 8);
+  return [...moi.slice(0, 2), ...(jeu ? [...G.slice(0, 4), ...h.slice(0, 2)] : [...h.slice(0, 5), ...G.slice(0, G[0].s >= PEUT ? 2 : 0)])];
+}
+function liste() {
+  hits = choix(); const n = hits.length ? niveau(hits[0]) : 0, rien = analyse.T.X > .5 && !analyse.moi.length && analyse.G[0].s < SUR && filtre === 'T';
+  $('liste').innerHTML = `<h1>${rien ? 'Objet non reconnu' : ['Pas sûr du tout', 'À confirmer', 'Trouvé'][n]}</h1>
+  ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera bien meilleur.</p>' : ''}
+  <div class="tabs" role="group" aria-label="Type d’objet">${[['T', 'Tout'], ['J', 'Jeux'], ['C', 'Consoles'], ['A', 'Accessoires']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === filtre}">${t}</button>`).join('')}</div>` +
+    hits.map((r, i) => { const o = info(r.x); return `<button class="res" data-i="${i}"><i>${i + 1}</i><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat, region(o.region)].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') +
+    `<div class="r"><button data-c>Ajuster le cadre</button><button data-n>Ajouter l’objet</button></div><button class="go" data-v>Nouvelle photo</button>`;
+}
+$('liste').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.t) { filtre = d.t; liste(); } else if (d.i) { fiche(hits[+d.i]); aller('fiche'); } else if ('c' in d) { reglage = true; aller('cadre'); }
+  else if ('n' in d) { $('ajout').reset(); $('a_type').value = analyse.jeu ? 'Jeu' : analyse.T.C > analyse.T.A ? 'Console' : 'Accessoire'; $('aerr').textContent = ''; aller('ajout'); }
+  else if ('v' in d) aller('vue');
+};
+function fiche(R) {
+  const o = info(R.x), L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Joueurs', o.joueurs], ['Référence', o.serie], ['Couleur probable', o.couleur]].filter(l => l[1]);
+  $('fiche').innerHTML = `<h2>${esc(o.nom)}</h2><p><b>${avis(R)}</b></p>
+  <div class="duo"><figure><img src="${vignette}" alt="Ta photo">Ta photo</figure><figure id="ref"><img alt="Référence"><span>Référence</span>${o.credit ? `<small style="display:block">${esc(o.credit)}</small>` : ''}</figure></div>
+  <dl>${L.map(l => `<div><dt>${l[0]}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>${o.infos ? `<p class="note" style="white-space:pre-wrap">${esc(o.infos)}</p>` : ''}
+  <div class="r"><button data-back>Autres résultats</button>${o.id ? `<button data-x="${esc(o.id)}">Supprimer</button>` : ''}</div><button class="go" data-v>Nouvelle photo</button>`;
+  const f = $('ref').querySelector('img'); f.onerror = () => { f.remove(); if ($('ref')) $('ref').querySelector('span').textContent = o.url ? 'Image de référence visible avec une connexion internet.' : 'Pas d’image de référence.'; }; if (o.url) f.src = o.url; else f.onerror();
+}
+$('fiche').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('v' in b.dataset) aller('vue');
+  else if (b.dataset.x) {
+    if (b.textContent !== 'Confirmer') { b.textContent = 'Confirmer'; return; }
+    try { await op('readwrite', s => s.delete(b.dataset.x)); perso = perso.filter(p => p.id !== b.dataset.x); etat(); aller('vue'); } catch { b.textContent = 'Échec, réessaie'; }
+  }
+};
+$('ajout').onsubmit = async e => {
+  e.preventDefault(); const nom = $('a_nom').value.trim(); if (!nom || !analyse) return;
+  const o = { id: 'p' + Date.now().toString(36), type: $('a_type').value, nom, plat: $('a_plat').value.trim(), an: $('a_an').value.trim(), info: $('a_info').value.trim(), photo: vignette, v: analyse.v, c: analyse.c };
+  try { await op('readwrite', s => s.put(o)); perso.push(o); etat(); const R = { g: 'A', s: 1, x: o, moi: 1 }; analyse.moi.unshift(R); liste(); fiche(R); aller('fiche'); }
+  catch { $('aerr').textContent = "L'enregistrement a échoué. Vérifie l'espace libre du téléphone."; }
+};
+guide(); camera();

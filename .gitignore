@@ -1,0 +1,8 @@
+out/
+cache/
+rapport/
+*.apk
+*.jks
+*.b64
+www/materiel.*
+__pycache__/
