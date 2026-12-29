@@ -84,6 +84,14 @@ def lire(url, essais=8):
     return None
 
 
+etats = collections.Counter()
+
+
+def api(p):
+    x = lire('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p))
+    return json.loads(x) if x else {'error': 'pas de reponse'}
+
+
 def mots(s):
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
     return re.findall(r'[a-z]+|\d+', s)
@@ -99,17 +107,21 @@ def photos(it):
     if os.path.exists(f):
         L = json.load(open(f))
     else:
-        u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(dict(
-            action='query', format='json', generator='search', gsrnamespace=6, gsrlimit=30, gsrsearch=it['q'] + ' filetype:bitmap',
-            prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|Artist'))
-        x = lire(u)
-        if x is None:
-            dit('recherche echouee :', it['q'], dict(codes))
-            return []  # pas mis en cache : sera retente
-        d = json.loads(x)
-        if 'error' in d:
-            dit('erreur Wikimedia :', it['q'], str(d['error'])[:150])
-            return []
+        base = dict(action='query', format='json', prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500,
+                    iiextmetadatafilter='LicenseShortName|Artist')
+        d, complet = {}, False
+        for k in range(4):  # la recherche repond parfois « trop occupee » : on attend puis on reprend
+            r = api({**base, 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 30, 'gsrsearch': it['q'] + ' filetype:bitmap'})
+            if 'error' not in r:
+                d, complet = r, True
+                break
+            time.sleep(8 * (k + 1))
+        if not complet:  # secours : la categorie du meme nom
+            pg = {}
+            for c in (it['q'], it['q'] + 's'):
+                pg.update(api({**base, 'generator': 'categorymembers', 'gcmtitle': 'Category:' + c, 'gcmtype': 'file', 'gcmlimit': 50}).get('query', {}).get('pages', {}))
+            d = {'query': {'pages': pg}}
+        etats['recherche' if complet else 'categorie' if d['query']['pages'] else 'rien'] += 1
         L = []
         for p in sorted(d.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99)):
             i = (p.get('imageinfo') or [{}])[0]
@@ -117,7 +129,8 @@ def photos(it):
                 m = i.get('extmetadata', {})
                 a = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.get('Artist', {}).get('value', ''))).strip()[:60]
                 L.append(dict(t=p['title'][5:], u=i['thumburl'], page=i['descriptionurl'], lic=m.get('LicenseShortName', {}).get('value', ''), aut=a))
-        json.dump(L, open(f, 'w'))
+        if complet:  # sinon, sera retente a la prochaine fabrication
+            json.dump(L, open(f, 'w'))
         time.sleep(1.2)
     q = set(mots(it['q']))
     r = []
@@ -202,6 +215,7 @@ for i, c in enumerate(C):
 best = {u: max(s, key=lambda i: len(mots(C[i]['q']))) for u, s in vus.items()}
 P = [x for x in P if best[x[1]['u']] == x[0]]
 Y = np.array([x[0] for x in P])
+dit('nouvelles recherches', dict(etats))
 dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, reponses en erreur', dict(codes))
 dit('sans photo :', ', '.join(c['nom'] for i, c in enumerate(C) if c['q'] and i not in set(Y)))
 rang = collections.Counter()

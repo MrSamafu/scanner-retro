@@ -186,7 +186,8 @@ async function identifie(q) {
   const j = await jaquettes(q), m = await materiel(q), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
   mat.objets.forEach((o, i) => T[o[0]] += m.p[i]);
   const h = mat.objets.map((o, i) => ({ g: o[0], s: m.p[i], x: { mat: i } })).filter(r => 'CA'.includes(r.g)).sort((a, b) => b.s - a.s);
-  const G = j.l.map(([s, x]) => ({ g: 'J', s, x }));
+  // Une image tres simple peut ressembler a une jaquette : on se mefie si rien n'indique un jeu.
+  const doute = T.J < .02 && j.l[0][0] < .6, G = j.l.map(([s, x]) => ({ g: 'J', s: doute ? Math.min(s, SUR - .01) : s, x }));
   const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, moi: 1, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
   return { v: j.v, c: m.v, T, h, G, moi, jeu: G[0].s >= SUR || (T.J > T.C + T.A && G[0].s >= PEUT) || T.J > .5 };
 }
