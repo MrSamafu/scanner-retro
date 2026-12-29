@@ -26,7 +26,7 @@ C|Mega Drive 32X|Sega|Mega Drive|1994|Sega 32X mushroom shaped add-on on a Mega 
 C|Neo Geo AES|SNK||1990|SNK Neo Geo AES large black console|Neo Geo AES|
 C|Neo Geo CD|SNK||1994|SNK Neo Geo CD console||
 C|Super Nintendo|Nintendo||1990|Super Nintendo SNES PAL Super Famicom grey console with rounded shape|Super Famicom console|Le plastique jaunit souvent avec l'âge.
-C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|SNES console|
+C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|Super Nintendo|
 C|Philips CD-i|Philips||1991|Philips CD-i player console|Philips CD-i|
 C|Amiga CD32|Commodore||1993|Commodore Amiga CD32 console||
 C|3DO|Panasonic / GoldStar||1993|Panasonic 3DO Interactive Multiplayer console|Panasonic 3DO|
@@ -34,7 +34,7 @@ C|Atari Jaguar|Atari||1993|Atari Jaguar console||
 C|PC-FX|NEC||1994|NEC PC-FX white tower console||
 C|Saturn|Sega||1994|Sega Saturn console|Sega Saturn|
 C|PlayStation|Sony||1994|Sony PlayStation 1 original grey console|PlayStation console|
-C|PS one|Sony|PlayStation|2000|Sony PS one small white rounded console|PSone console|
+C|PS one|Sony|PlayStation|2000|Sony PS one small white rounded console|PSOne|
 C|Virtual Boy|Nintendo||1995|Nintendo Virtual Boy red and black tabletop headset console|Virtual Boy|
 C|Apple Bandai Pippin|Bandai||1996|Apple Bandai Pippin console|Bandai Pippin|
 C|Nintendo 64|Nintendo||1996|Nintendo 64 console|Nintendo 64 console|
@@ -42,7 +42,7 @@ C|Dreamcast|Sega||1998|Sega Dreamcast white console|Dreamcast console|
 C|PlayStation 2|Sony||2000|Sony PlayStation 2 fat original black console|PlayStation 2 console|
 C|PlayStation 2 Slim|Sony|PlayStation 2|2004|Sony PlayStation 2 slim thin black console|PlayStation 2 slim|
 C|GameCube|Nintendo||2001|Nintendo GameCube cube shaped console|GameCube console|
-C|Xbox|Microsoft||2001|original Microsoft Xbox 2001 large black console|Xbox console 2001|Le condensateur d'horloge des premiers modèles peut fuir.
+C|Xbox|Microsoft||2001|original Microsoft Xbox 2001 large black console|Xbox console|Le condensateur d'horloge des premiers modèles peut fuir.
 C|Xbox 360|Microsoft||2005|Microsoft Xbox 360 white console|Xbox 360 console|
 C|Xbox 360 S|Microsoft|Xbox 360|2010|Microsoft Xbox 360 S slim glossy black console|Xbox 360 S|
 C|Xbox 360 E|Microsoft|Xbox 360|2013|Microsoft Xbox 360 E console|Xbox 360 E|
@@ -63,7 +63,7 @@ C|Xbox Series S|Microsoft|Xbox Series|2020|Microsoft Xbox Series S white console
 C|PlayStation 5|Sony||2020|Sony PlayStation 5 white and black tall console|PlayStation 5 console|
 C|PlayStation 5 Slim|Sony|PlayStation 5|2023|Sony PlayStation 5 slim console with split side panels|PlayStation 5 slim|
 C|PlayStation 5 Pro|Sony|PlayStation 5|2024|Sony PlayStation 5 Pro console with three black stripes|PlayStation 5 Pro|
-C|Nintendo Switch|Nintendo||2017|Nintendo Switch console with red and blue Joy-Con|Nintendo Switch console|
+C|Nintendo Switch|Nintendo||2017|Nintendo Switch console with red and blue Joy-Con|Nintendo Switch|
 C|Nintendo Switch OLED|Nintendo|Switch|2021|Nintendo Switch OLED model with white Joy-Con and white dock|Nintendo Switch OLED|
 C|Nintendo Switch Lite|Nintendo|Switch|2019|Nintendo Switch Lite handheld console|Nintendo Switch Lite|
 C|Nintendo Switch 2|Nintendo||2025|Nintendo Switch 2 black console|Nintendo Switch 2|
@@ -83,7 +83,7 @@ C|Amiga 500|Commodore||1987|Commodore Amiga 500 beige home computer|Amiga 500|
 C|Ordinateur MSX|Divers|MSX|1983|MSX home computer|MSX computer|
 # Portables
 C|Game & Watch|Nintendo||1980|Nintendo Game and Watch LCD handheld|Nintendo Game Watch|
-C|Game Boy|Nintendo||1989|original Nintendo Game Boy grey brick handheld|Nintendo Game Boy|Lignes manquantes à l'écran : défaut courant, souvent réparable.
+C|Game Boy|Nintendo||1989|original Nintendo Game Boy grey brick handheld|Game Boy|Lignes manquantes à l'écran : défaut courant, souvent réparable.
 C|Game Boy Pocket|Nintendo|Game Boy|1996|Nintendo Game Boy Pocket slim handheld|Game Boy Pocket|
 C|Game Boy Color|Nintendo||1998|Nintendo Game Boy Color handheld|Game Boy Color|
 C|Game Boy Advance|Nintendo||2001|Nintendo Game Boy Advance horizontal handheld|Game Boy Advance|

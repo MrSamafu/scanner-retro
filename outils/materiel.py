@@ -101,27 +101,47 @@ EXCLU = set('logo icon screenshot pcb motherboard mainboard board inside interna
             'chart sales map store shop booth event expo conference people playing cosplay box boxes packaging manual cake'.split())
 
 
+EXCLU |= set('patent plug connector cartridge price exhibit logos inserted port ports collection all and kiosk ad'.split())
+DEBUT = time.time()
+
+
+def titre_ok(it, titre):
+    t, colle = set(mots(titre)), ''.join(mots(titre))
+    return not (t & EXCLU - set(mots(it['q']))) and all(m in t or (len(m) > 3 and m in colle) for m in mots(it['q']))
+
+
 def photos(it):
     """Photos Commons dont le titre contient tous les mots recherches : etiquette independante du modele."""
-    f = os.path.join(CACHE, hashlib.md5(it['q'].encode()).hexdigest() + '.json')
+    f = os.path.join(CACHE, hashlib.md5(('v3' + it['q']).encode()).hexdigest() + '.json')
     if os.path.exists(f):
         L = json.load(open(f))
     else:
         base = dict(action='query', format='json', prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500,
                     iiextmetadatafilter='LicenseShortName|Artist')
-        d, complet = {}, False
-        for k in range(4):  # la recherche repond parfois « trop occupee » : on attend puis on reprend
+        # D'abord les categories et les debuts de noms de fichiers : fiable, sans le moteur de recherche.
+        court = re.sub(r' (console|controller|computer)$', '', it['q'])
+        marque = it['marque'].split(' / ')[0]
+        pg, complet = {}, True
+        req = [{'generator': 'categorymembers', 'gcmtitle': 'Category:' + c, 'gcmtype': 'file', 'gcmlimit': 100}
+               for c in dict.fromkeys((it['q'], it['q'] + 's', court))]
+        for n in dict.fromkeys((court, f'{marque} {court}'.strip() if marque.lower() not in court.lower() else court)):
+            req += [{'generator': 'allimages', 'gaiprefix': n.replace(' ', x), 'gailimit': 100} for x in ('-', '_')]
+        for r in req:
+            r = api({**base, **r})
+            complet &= 'error' not in r
+            for k, v in r.get('query', {}).get('pages', {}).items():
+                pg.setdefault(k, {**v, 'index': len(pg)})
+            time.sleep(.5)
+        ok = sum(titre_ok(it, v['title'][5:]) for v in pg.values())
+        if ok < 6 and time.time() - DEBUT < 1200 and etats['recherche occupee'] < 12:
             r = api({**base, 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 30, 'gsrsearch': it['q'] + ' filetype:bitmap'})
-            if 'error' not in r:
-                d, complet = r, True
-                break
-            time.sleep(8 * (k + 1))
-        if not complet:  # secours : la categorie du meme nom
-            pg = {}
-            for c in (it['q'], it['q'] + 's'):
-                pg.update(api({**base, 'generator': 'categorymembers', 'gcmtitle': 'Category:' + c, 'gcmtype': 'file', 'gcmlimit': 50}).get('query', {}).get('pages', {}))
-            d = {'query': {'pages': pg}}
-        etats['recherche' if complet else 'categorie' if d['query']['pages'] else 'rien'] += 1
+            if 'error' in r:
+                etats['recherche occupee'] += 1
+                complet = complet and ok >= 3
+            for k, v in r.get('query', {}).get('pages', {}).items():
+                pg.setdefault(k, {**v, 'index': len(pg)})
+        d = {'query': {'pages': pg}}
+        etats['objets interroges'] += 1
         L = []
         for p in sorted(d.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99)):
             i = (p.get('imageinfo') or [{}])[0]
@@ -132,15 +152,7 @@ def photos(it):
         if complet:  # sinon, sera retente a la prochaine fabrication
             json.dump(L, open(f, 'w'))
         time.sleep(1.2)
-    q = set(mots(it['q']))
-    r = []
-    for p in L:
-        t = set(mots(p['t']))
-        colle = ''.join(mots(p['t']))
-        if t & EXCLU or not all(m in t or (len(m) > 3 and m in colle) for m in q):
-            continue
-        r.append(p)
-    return r[:12]
+    return [p for p in L if titre_ok(it, p['t'])][:14]
 
 
 def image(p):
@@ -216,7 +228,7 @@ best = {u: max(s, key=lambda i: len(mots(C[i]['q']))) for u, s in vus.items()}
 P = [x for x in P if best[x[1]['u']] == x[0]]
 Y = np.array([x[0] for x in P])
 dit('nouvelles recherches', dict(etats))
-dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, reponses en erreur', dict(codes))
+dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, codes', dict(codes))
 dit('sans photo :', ', '.join(c['nom'] for i, c in enumerate(C) if c['q'] and i not in set(Y)))
 rang = collections.Counter()
 essai = []
