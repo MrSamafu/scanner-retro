@@ -48,8 +48,8 @@ P = {
     'WonderSwan': ('Bandai - WonderSwan', 'WonderSwan'), 'WonderSwan Color': ('Bandai - WonderSwan Color', None),
     'Atari 2600': ('Atari - 2600', 'Atari 2600'), 'Atari 5200': ('Atari - 5200', 'Atari 5200'), 'Atari 7800': ('Atari - 7800', 'Atari 7800'),
     'Atari Jaguar': ('Atari - Jaguar', 'Atari Jaguar'), 'Atari Lynx': ('Atari - Lynx', 'Atari Lynx'), 'Atari ST': ('Atari - ST', 'Atari ST'),
-    'Amiga': ('Commodore - Amiga', 'Amiga'), 'Amiga CD32': ('Commodore - CD32', None), 'Commodore 64': ('Commodore - 64', 'Commodore 64'),
-    'MSX': ('Microsoft - MSX', 'MSX'), '3DO': ('The 3DO Company - 3DO', '3DO Interactive Multiplayer'), 'CD-i': ('Philips - CD-i', 'CD-i'),
+    'Amiga': ('Commodore - Amiga', 'Amiga'), 'Amiga CD32': ('Commodore - CD32', 'Amiga CD32'), 'Commodore 64': ('Commodore - 64', 'Commodore 64'),
+    'MSX': ('Microsoft - MSX', 'MSX'), '3DO': ('The 3DO Company - 3DO', '3DO'), 'CD-i': ('Philips - CD-i', 'CD-i'),
     'ColecoVision': ('Coleco - ColecoVision', 'ColecoVision'), 'Intellivision': ('Mattel - Intellivision', 'Intellivision'),
 }
 MAUVAIS = re.compile(r'\((Beta|Proto|Demo|Sample|Pirate|Unl|Aftermarket|Taikenban|Kiosk|Program|Test|Hack|Debug|Promo|Possible|Update|'
@@ -113,12 +113,13 @@ def plateforme(nom, wd):
     """Identifiant Wikidata : celui de la liste si son nom colle, sinon recherche par nom."""
     c = [QID[nom]] if nom in QID else []
     x = lire('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode(dict(action='wbsearchentities', search=wd, language='en', format='json', limit=7)))
-    c += [e['id'] for e in json.loads(x or b'{}').get('search', []) if norme(wd) in norme(e.get('label', ''))]
+    c += [e['id'] for e in json.loads(x or b'{}').get('search', [])]
     m = {}
     if c:
         v = ' '.join('wd:' + e for e in dict.fromkeys(c))
-        for r in sparql(f'SELECT ?p ?l (COUNT(?g) AS ?n) WHERE {{ VALUES ?p {{ {v} }} ?g wdt:P400 ?p . ?p rdfs:label ?l FILTER(LANG(?l)="en") }} GROUP BY ?p ?l'):
-            if norme(wd) in norme(r['l']) or norme(r['l']) in norme(wd):
+        for r in sparql(f'SELECT ?p ?l (COUNT(?g) AS ?n) WHERE {{ VALUES ?p {{ {v} }} ?g wdt:P400 ?p . ?p rdfs:label ?l FILTER(LANG(?l) IN ("en", "mul")) }} GROUP BY ?p ?l'):
+            # Nom exact, avec ou sans la marque : « Xbox » ne doit pas donner « Xbox Series ».
+            if norme(r['l']) in {m + norme(wd) for m in ('', 'nintendo', 'sega', 'sony', 'microsoft', 'philips', 'snk', 'bandai', 'atari', 'commodore')}:
                 m[r['p'].rsplit('/', 1)[1]] = (int(r['n']), r['l'])
     e = max(m, key=lambda k: m[k][0]) if m else None
     return e, m.get(e)
@@ -160,7 +161,7 @@ def liste():
         if wd:
             e, det = plateforme(nom, wd)
             if e:
-                for l in ('fr', 'en'):  # l'anglais en dernier : il l'emporte comme titre principal
+                for l in ('fr', 'mul', 'en'):  # l'anglais en dernier : il l'emporte comme titre principal
                     for x in sparql(f'SELECT ?g ?l WHERE {{ ?g wdt:P400 wd:{e} ; rdfs:label ?l FILTER(LANG(?l)="{l}") }}'):
                         y = w.setdefault(x['g'], dict(t='', f=''))
                         y['t'] = x['l']
@@ -171,7 +172,7 @@ def liste():
                     if y and x['d'][:4].isdigit() and x['d'][:4] < (y.get('a') or '9999'):
                         y['a'] = x['d'][:4]
                 for k, pr, l in (('ed', 'P123', 'en'), ('dev', 'P178', 'en'), ('g', 'P136', 'fr')):
-                    for x in sparql(f'SELECT ?g ?n WHERE {{ ?g wdt:P400 wd:{e} ; wdt:{pr} ?o . ?o rdfs:label ?n FILTER(LANG(?n)="{l}") }}'):
+                    for x in sparql(f'SELECT ?g ?n WHERE {{ ?g wdt:P400 wd:{e} ; wdt:{pr} ?o . ?o rdfs:label ?n FILTER(LANG(?n) IN ("{l}", "mul")) }}'):
                         if x['g'] in w:
                             w[x['g']].setdefault(k, x['n'])
             dit('   Wikidata', nom, e, det)
@@ -397,7 +398,7 @@ def fusion():
     for pw in (.25, .5):
         R = V[:, :D] * w[:D] ** -pw
         S2 = nz((S - mu) @ R)
-        for v in (0, 1):  # SigLIP sur le carre autour du cadre, ou sur la jaquette redressee
+        for v in (0,):  # (1 : redresse, meme resultat a 1 point pres et deux fois plus lent) SigLIP sur le carre autour du cadre, ou sur la jaquette redressee
             for a in (0, .3, .5, .7, 1):
                 if a == 1 and (v or pw == .5):
                     continue
@@ -438,8 +439,11 @@ def fusion():
         juste += (tit[j] == tit[y]).tolist()
     haut, juste = np.array(haut), np.array(juste)
     dit('titre juste en premier', f'{juste.mean():.0%}', '| absents, quantiles 50 80 90 95 :', np.quantile(faux, [.5, .8, .9, .95]).round(2))
-    sur = next((t for t in np.arange(.3, .9, .01) if juste[haut >= t].mean() >= .95), .8)
-    sur = float(max(sur, np.quantile(faux, .8)))
+    # Les erreurs restantes sont surtout la meme jaquette sous un autre nom de region : l'appli
+    # les traite en refusant « tres probable » quand un autre titre est presque aussi proche.
+    for t in np.arange(.4, .8, .05):
+        dit(f'   ressemblance >= {t:.2f} : {np.mean(haut >= t):.0%} des photos, titre juste {juste[haut >= t].mean():.0%}, absents acceptes {np.mean(np.array(faux) >= t):.0%}')
+    sur = float(np.quantile(faux, .8))
     peut = float(min(np.quantile(faux, .5), sur - .05))
     dit(f'seuils sur {sur:.2f} ({np.mean(haut >= sur):.0%} des photos, juste {juste[haut >= sur].mean():.0%}) peut {peut:.2f} ({np.mean(np.array(bon) >= peut):.0%})')
 

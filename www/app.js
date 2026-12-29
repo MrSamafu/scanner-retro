@@ -229,10 +229,12 @@ async function identifie(q) {
   h.forEach(r => { r.c ??= r.p; r.n ??= 0; }); h.sort((a, b) => b.n - a.n || b.p - a.p);
   // Une image tres simple peut ressembler a une jaquette : on se mefie si rien n'indique un jeu.
   const doute = T.J < .02 && j.l[0][0] < games.sur + .12, G = j.l.map(([s, x]) => ({ g: 'J', s, x, n: s >= games.sur && !doute ? 2 : s >= games.peut ? 1 : 0 }));
+  // Deux titres differents presque aussi proches : on ne tranche pas.
+  if (G.some(r => r !== G[0] && G[0].s - r.s < .04 && cleT(games.jeux[r.x][0]) !== cleT(games.jeux[G[0].x][0]))) G.forEach(r => r.n = Math.min(r.n, 1));
   const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
   moi.forEach(r => r.n = r.s >= SUR ? 2 : 1);
   const txt = j.t.map(([s, i]) => ({ g: 'J', s, x: { txt: i }, n: 0, t: 1 }));
-  return { v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A };
+  return { v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A || (G[0].s >= games.sur && !doute) };
 }
 // Parcourt la photo par zones pour reperer les autres objets. Les resultats principaux sont deja affiches.
 let tour = 0;
