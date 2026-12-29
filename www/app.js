@@ -3,7 +3,7 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const DIM = 512, SUR = 0.45, PEUT = 0.28;
 let mat = null, matW = null, matS = null, filtre = 'T', analyse = null, reglage = false;
-let session, games, vecs, perso = [], stream = null, fmt = 0.75;
+let session, games, JM, JS, JT, JP, JN, perso = [], stream = null, fmt = 0.75;
 let img = null, quad = null, disp = null, drag = -1, vignette = '', hits = [];
 
 /* ---------- Navigation ---------- */
@@ -36,9 +36,11 @@ const op = async (mode, f) => {
   try {
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href;
     const buf = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.arrayBuffer(); });
-    const [m, v, g] = await Promise.all([buf('model.onnx'), buf('vecs.bin'), fetch('games.json').then(r => r.json())]);
+    const [m, g, a, b, c, d] = await Promise.all([buf('model.onnx'), fetch('games.json').then(r => r.json()), buf('jm.bin'), buf('js.bin'), buf('jt.bin'), buf('jp.bin')]);
     session = await ort.InferenceSession.create(m, { executionProviders: ['wasm'] });
-    vecs = new Int8Array(v); games = g;
+    games = g; JM = new Int8Array(a); JS = new Int8Array(b); JT = new Int8Array(c); JP = new Float32Array(d);
+    // Longueur de chaque empreinte, pour comparer des angles.
+    JN = [JM, JS, JT].map(M => { const D = g.dim, n = new Float32Array(M.length / D); for (let i = 0; i < n.length; i++) { let s = 0; for (let k = i * D, e = k + D; k < e; k++) s += M[k] * M[k]; n[i] = Math.sqrt(s) || 1; } return n; });
     perso = await op('readonly', s => s.getAll()).catch(() => []);
     const [mm, mw, mj] = await Promise.all([buf('materiel.onnx'), buf('materiel.bin'), fetch('materiel.json').then(r => r.json())]);
     matS = await ort.InferenceSession.create(mm, { executionProviders: ['wasm'] }); matW = new Int8Array(mw); mat = mj;
@@ -47,7 +49,7 @@ const op = async (mode, f) => {
     $('etat').textContent = 'La base ne se charge pas. Mets à jour « Android System WebView » sur le Play Store. Détail : ' + (e?.message || e);
   }
 })();
-const etat = () => $('etat').textContent = `${games.length.toLocaleString('fr-FR')} jaquettes, ${mat.objets.filter(o => 'CA'.includes(o[0])).length} consoles et accessoires` + (perso.length ? `, ${perso.length} à toi` : '');
+const etat = () => $('etat').textContent = `${games.jeux.length.toLocaleString('fr-FR')} jaquettes, ${mat.objets.filter(o => 'CA'.includes(o[0])).length} consoles et accessoires` + (perso.length ? `, ${perso.length} à toi` : '');
 const pret = () => $('shot').disabled = !(matS && stream && $('cam').videoWidth);
 
 /* ---------- Appareil photo ---------- */
@@ -157,39 +159,80 @@ function redresse(q, out, o0) {
 }
 const serre = (q, k) => { const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4; return q.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
 const scal = (v, o, w, p, n) => { let s = 0; for (let k = 0; k < n; k++) s += v[o + k] * w[p + k]; return s; };
-async function jaquettes(q) {
-  const V = [1, .93], T = 3 * 224 * 224, a = new Float32Array(T * V.length);
+const uni = v => { const n = Math.sqrt(scal(v, 0, v, 0, v.length)) || 1; return Float32Array.from(v, x => x / n); };
+// Projette l'empreinte du modele image-texte dans l'espace des jaquettes (0) ou des titres (1).
+function projette(v, t) {
+  const N = v.length, D = games.dim, o = 2 * N + t * N * D, r = new Float32Array(D);
+  for (let i = 0; i < D; i++) { let s = 0; for (let k = 0; k < N; k++) s += (v[k] - JP[t * N + k]) * JP[o + i * N + k]; r[i] = s; }
+  return uni(r);
+}
+const cleT = t => t.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '');
+async function jaquettes(q, sv) {
+  const V = [1, .93], T = 3 * 224 * 224, a = new Float32Array(T * V.length), D = games.dim, n = games.jeux.length;
   V.forEach((k, i) => redresse(serre(q, k), a, i * T)); // second cadrage plus serre : tolere un cadre un peu large
-  const v = (await session.run({ x: new ort.Tensor('float32', a, [V.length, 3, 224, 224]) })).v.data, l = [];
-  for (let i = 0; i < games.length; i++) {
-    let n = 0; for (let k = 0; k < DIM; k++) n += vecs[i * DIM + k] ** 2;
-    l.push([Math.max(scal(v, 0, vecs, i * DIM, DIM), scal(v, DIM, vecs, i * DIM, DIM)) / Math.sqrt(n), i]);
-  }
+  const v = (await session.run({ x: new ort.Tensor('float32', a, [V.length, 3, 224, 224]) })).v.data;
+  const m1 = uni(v.slice(0, D)), m2 = uni(v.slice(DIM, DIM + D)), p = projette(sv, 0), f = games.mobile, l = [];
+  for (let i = 0; i < n; i++) l.push([f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i], i]);
   l.sort((x, y) => y[0] - x[0]);
-  return { v: Array.from(v.slice(0, DIM)), l: l.slice(0, 6) };
+  const vu = new Set(), g = [];
+  for (const h of l) { const c = cleT(games.jeux[h[1]][0]) + games.jeux[h[1]][1]; if (!vu.has(c)) { vu.add(c); g.push(h); if (g.length === 8) break; } }
+  // Titres lus sur la boite, pour les jeux dont on n'a pas la jaquette.
+  const pt = projette(sv, 1), t = [];
+  for (let i = 0; i < games.textes.length; i++) t.push([scal(pt, 0, JT, i * D, D) / JN[2][i], i]);
+  t.sort((x, y) => y[0] - x[0]);
+  return { v: Array.from(v.slice(0, DIM)), l: g, t: t.slice(0, 4) };
 }
 // Materiel : region carree autour du cadre, lue par le modele image-texte.
-async function materiel(q) {
+function carre(q) {
   const N = 224, X = q.map(p => p[0]), Y = q.map(p => p[1]), l = Math.min(...X), r = Math.max(...X), t = Math.min(...Y), b = Math.max(...Y), S = Math.max(r - l, b - t) * 1.04;
   const faire = n => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#7f7f7f'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; return [c, x]; };
   const [g, gx] = faire(N * 2), k = N * 2 / S; gx.drawImage(img, ((S - r - l) / 2) * k, ((S - b - t) / 2) * k, img.width * k, img.height * k);
   const [, px] = faire(N); px.drawImage(g, 0, 0, N, N);
   const d = px.getImageData(0, 0, N, N).data, a = new Float32Array(3 * N * N);
-  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) a[c * N * N + i] = (d[i * 4 + c] / 255 - mat.moy[c]) / mat.ect[c];
-  const D = mat.dim, v = Float32Array.from((await matS.run({ pixel_values: new ort.Tensor('float32', a, [1, 3, N, N]) }))[mat.sortie].data.slice(0, D));
-  const n = Math.sqrt(scal(v, 0, v, 0, D)); for (let i = 0; i < D; i++) v[i] /= n;
-  const s = mat.objets.map((_, i) => scal(v, 0, matW, i * D, D) * mat.pas * mat.ech), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((x, y) => x + y);
+  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) a[c * N * N + i] = d[i * 4 + c];
+  return a;
+}
+// Jaquette redressee, avec ses proportions, sur fond gris.
+function droit(q) {
+  const N = 224, w = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), h = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), c = Math.max(w, h) || 1;
+  const o = new Float32Array(3 * N * N), a = new Float32Array(3 * N * N).fill(127), W = Math.max(1, Math.round(N * w / c)), H = Math.max(1, Math.round(N * h / c)), x0 = (N - W) >> 1, y0 = (N - H) >> 1;
+  redresse(q, o, 0);
+  for (let p = 0; p < 3; p++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const xa = x * N / W, xb = (x + 1) * N / W, ya = y * N / H, yb = (y + 1) * N / H; let s = 0, n = 0;
+    for (let j = ya | 0; j < yb && j < N; j++) for (let i = xa | 0; i < xb && i < N; i++) { s += o[p * N * N + j * N + i]; n++; }
+    a[p * N * N + (y + y0) * N + x + x0] = s / n;
+  }
+  return a;
+}
+async function lecture(a) {
+  const n = a.length / 3; for (let c = 0; c < 3; c++) for (let i = c * n; i < (c + 1) * n; i++) a[i] = (a[i] / 255 - mat.moy[c]) / mat.ect[c];
+  return uni((await matS.run({ pixel_values: new ort.Tensor('float32', a, [1, 3, 224, 224]) }))[mat.sortie].data.slice(0, mat.dim));
+}
+async function materiel(q) {
+  const D = mat.dim, v = await lecture(carre(q));
+  const s = mat.objets.map((_, i) => (scal(v, 0, matW, i * D, D) * mat.pas + mat.biais[i]) * mat.ech), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((x, y) => x + y);
   return { v: Array.from(v), p: e.map(x => x / z) };
 }
 const centre = v => { const r = v.map((x, i) => x - mat.mi[i]), n = Math.hypot(...r); return r.map(x => x / n); };
+const famille = o => o[3] || o[1];
 async function identifie(q) {
-  const j = await jaquettes(q), m = await materiel(q), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
+  const m = await materiel(q), sv = games.redresse ? await lecture(droit(q)) : m.v, j = await jaquettes(q, sv), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
   mat.objets.forEach((o, i) => T[o[0]] += m.p[i]);
-  const h = mat.objets.map((o, i) => ({ g: o[0], s: m.p[i], x: { mat: i } })).filter(r => 'CA'.includes(r.g)).sort((a, b) => b.s - a.s);
+  const O = mat.objets, h = O.map((o, i) => ({ g: o[0], p: m.p[i], x: { mat: i } })).filter(r => 'CA'.includes(r.g)).sort((a, b) => b.p - a.p);
+  for (const r of h.slice(0, 40)) {
+    // Une console et son accessoire peuvent etre sur la meme photo : ils ne se font pas concurrence.
+    const f = famille(O[r.x.mat]), t = r.g; let autres = 0;
+    O.forEach((o, i) => { if (i !== r.x.mat && !(o[0] !== t && 'CA'.includes(o[0]) && famille(o) === f)) autres += m.p[i]; });
+    r.c = r.p < .02 ? r.p : r.p / (r.p + autres);
+    r.n = r.c >= .5 ? 2 : r.c >= .15 ? 1 : 0;
+  }
+  h.forEach(r => { r.c ??= r.p; r.n ??= 0; }); h.sort((a, b) => b.n - a.n || b.p - a.p);
   // Une image tres simple peut ressembler a une jaquette : on se mefie si rien n'indique un jeu.
-  const doute = T.J < .02 && j.l[0][0] < .6, G = j.l.map(([s, x]) => ({ g: 'J', s: doute ? Math.min(s, SUR - .01) : s, x }));
-  const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, moi: 1, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
-  return { v: j.v, c: m.v, T, h, G, moi, jeu: G[0].s >= SUR || (T.J > T.C + T.A && G[0].s >= PEUT) || T.J > .5 };
+  const doute = T.J < .02 && j.l[0][0] < games.sur + .12, G = j.l.map(([s, x]) => ({ g: 'J', s, x, n: s >= games.sur && !doute ? 2 : s >= games.peut ? 1 : 0 }));
+  const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
+  moi.forEach(r => r.n = r.s >= SUR ? 2 : 1);
+  const txt = j.t.map(([s, i]) => ({ g: 'J', s, x: { txt: i }, n: 0, t: 1 }));
+  return { v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A };
 }
 function mini(q) { // vignette redressee, pour l'affichage
   const o = new Float32Array(3 * 224 * 224); redresse(q, o, 0);
@@ -213,22 +256,22 @@ async function lance(b) {
 /* ---------- Resultats ---------- */
 const fmat = i => { const [g, nom, marque, plat, an, infos, r] = mat.objets[i]; return { type: g === 'C' ? 'Console' : 'Accessoire', nom, ed: marque, plat, an, infos, url: r?.[0], credit: r ? [r[2], r[3], 'Wikimedia Commons'].filter(Boolean).join(', ') : '', couleur: couleur(g) }; };
 const couleur = g => { const c = mat.cv[g].map((w, i) => [scal(analyse.c, 0, w, 0, w.length), i]).sort((a, b) => b[0] - a[0]); return mat.couleurs[c[0][1]]; };
-const info = x => typeof x.mat === 'number' ? fmat(x.mat) : typeof x === 'number'
-  ? (([t, p, r, an, ed, dev, g, j, s, n, pp]) => ({ type: 'Jeu', nom: t, plat: p, region: r, an, ed, dev, genre: g, joueurs: j, serie: s, url: 'https://raw.githubusercontent.com/libretro-thumbnails/' + pp.replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(n.replace(/[&*/:`<>?\\|"]/g, '_')) + '.png' }))(games[x])
+const jeu = (L, i) => { const [t, p, r, an, ed, dev, g, f] = L[i]; return { type: 'Jeu', nom: t, plat: games.plats[p], region: r, an, ed, dev, genre: g, url: f ? 'https://raw.githubusercontent.com/libretro-thumbnails/' + games.depots[p].replaceAll(' ', '_') + '/master/Named_Boxarts/' + encodeURIComponent(f) + '.png' : '' }; };
+const info = x => typeof x.mat === 'number' ? fmat(x.mat) : typeof x === 'number' ? jeu(games.jeux, x) : typeof x.txt === 'number' ? jeu(games.textes, x.txt)
   : { type: x.type, nom: x.nom, plat: x.plat, an: x.an, infos: x.info, url: x.photo, id: x.id };
 const REG = { Europe: 'Europe', World: 'Monde', France: 'France', Germany: 'Allemagne', Spain: 'Espagne', Italy: 'Italie', 'United Kingdom': 'Royaume-Uni', Australia: 'Australie', USA: 'États-Unis', Japan: 'Japon' };
 const region = r => (r || '').split(', ').map(x => REG[x] || x).join(', ');
-const niveau = r => r.g === 'J' || r.moi ? (r.s >= SUR ? 2 : r.s >= PEUT ? 1 : 0) : r.s >= .5 ? 2 : r.s >= .15 ? 1 : 0;
-const avis = r => ['Peu probable', 'À confirmer', 'Très probable'][niveau(r)];
+const avis = r => r.t ? 'Titre voisin' : ['Peu probable', 'À confirmer', 'Très probable'][r.n];
 function choix() {
-  const { h, G, moi, jeu } = analyse, f = l => l.filter(r => r.g === filtre).slice(0, 6);
-  if (filtre !== 'T') return [...f(moi), ...(filtre === 'J' ? G : f(h))].slice(0, 8);
-  return [...moi.slice(0, 2), ...(jeu ? [...G.slice(0, 4), ...h.slice(0, 2)] : [...h.slice(0, 5), ...G.slice(0, G[0].s >= PEUT ? 2 : 0)])];
+  const { h, G, moi, jeu, txt } = analyse, f = l => l.filter(r => r.g === filtre).slice(0, 6), T = games.titres >= .4 && G[0].n < 2 ? txt : [];
+  if (filtre !== 'T') return [...f(moi), ...(filtre === 'J' ? [...G.slice(0, 6), ...T] : f(h))].slice(0, 10);
+  if (jeu) return [...moi.slice(0, 2), ...G.slice(0, 5), ...T.slice(0, 3), ...h.slice(0, 1)];
+  return [...moi.slice(0, 2), ...h.slice(0, 5), ...G.slice(0, G[0].n ? 2 : 0)];
 }
 function liste() {
-  hits = choix(); const n = hits.length ? niveau(hits[0]) : 0, rien = analyse.T.X > .5 && !analyse.moi.length && analyse.G[0].s < SUR && filtre === 'T';
+  hits = choix(); const n = hits.length ? hits[0].n : 0, rien = analyse.T.X > .5 && !analyse.moi.length && analyse.G[0].n < 2 && filtre === 'T';
   $('liste').innerHTML = `<h1>${rien ? 'Objet non reconnu' : ['Pas sûr du tout', 'À confirmer', 'Trouvé'][n]}</h1>
-  ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera bien meilleur.</p>' : ''}
+  ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera meilleur.</p>' : ''}
   <div class="tabs" role="group" aria-label="Type d’objet">${[['T', 'Tout'], ['J', 'Jeux'], ['C', 'Consoles'], ['A', 'Accessoires']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === filtre}">${t}</button>`).join('')}</div>` +
     hits.map((r, i) => { const o = info(r.x); return `<button class="res" data-i="${i}"><i>${i + 1}</i><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat, region(o.region)].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') +
     `<div class="r"><button data-c>Ajuster le cadre</button><button data-n>Ajouter l’objet</button></div><button class="go" data-v>Nouvelle photo</button>`;
@@ -240,7 +283,7 @@ $('liste').onclick = e => {
   else if ('v' in d) aller('vue');
 };
 function fiche(R) {
-  const o = info(R.x), L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Joueurs', o.joueurs], ['Référence', o.serie], ['Couleur probable', o.couleur]].filter(l => l[1]);
+  const o = info(R.x), L = [['Type', o.type], ['Plateforme', o.plat], ['Région', region(o.region)], ['Année', o.an], [o.type === 'Jeu' ? 'Éditeur' : 'Marque', o.ed], ['Développeur', o.dev], ['Genre', o.genre], ['Couleur probable', o.couleur]].filter(l => l[1]);
   $('fiche').innerHTML = `<h2>${esc(o.nom)}</h2><p><b>${avis(R)}</b></p>
   <div class="duo"><figure><img src="${vignette}" alt="Ta photo">Ta photo</figure><figure id="ref"><img alt="Référence"><span>Référence</span>${o.credit ? `<small style="display:block">${esc(o.credit)}</small>` : ''}</figure></div>
   <dl>${L.map(l => `<div><dt>${l[0]}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>${o.infos ? `<p class="note" style="white-space:pre-wrap">${esc(o.infos)}</p>` : ''}
@@ -258,7 +301,7 @@ $('fiche').onclick = async e => {
 $('ajout').onsubmit = async e => {
   e.preventDefault(); const nom = $('a_nom').value.trim(); if (!nom || !analyse) return;
   const o = { id: 'p' + Date.now().toString(36), type: $('a_type').value, nom, plat: $('a_plat').value.trim(), an: $('a_an').value.trim(), info: $('a_info').value.trim(), photo: vignette, v: analyse.v, c: analyse.c };
-  try { await op('readwrite', s => s.put(o)); perso.push(o); etat(); const R = { g: 'A', s: 1, x: o, moi: 1 }; analyse.moi.unshift(R); liste(); fiche(R); aller('fiche'); }
+  try { await op('readwrite', s => s.put(o)); perso.push(o); etat(); const R = { g: 'A', s: 1, x: o, n: 2 }; analyse.moi.unshift(R); liste(); fiche(R); aller('fiche'); }
   catch { $('aerr').textContent = "L'enregistrement a échoué. Vérifie l'espace libre du téléphone."; }
 };
 guide(); camera();

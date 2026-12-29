@@ -54,7 +54,25 @@ with sync_playwright() as p:
             g.screenshot(path=f'rapport/3-fiche-{n}.png')
             g.evaluate('retour()')
         g.click('#liste [data-v]')
-    dit('premier', un, 'dans la liste', cinq, 'sur', len(L))
+    dit('materiel : premier', un, 'dans la liste', cinq, 'sur', len(L))
+    B = json.load(open('base/interface/liste.json'))
+    un = cinq = 0
+    for n, (f, nom, plat) in enumerate(B):
+        g.set_input_files('#file', f)
+        g.wait_for_selector('#liste:not([hidden])', timeout=60000)
+        N = g.eval_on_selector_all('.res', 'e=>e.map(x=>x.querySelector("b").textContent+" | "+x.querySelector("small").textContent)')
+        bon = [nom + ' | ' in x and plat in x for x in N]
+        un += bon[0]
+        cinq += any(bon)
+        dit(nom, plat, '->', g.inner_text('#liste h1'), N[:3])
+        if n == 0:
+            g.screenshot(path='rapport/2-liste-jeu.png')
+            g.click('.res')
+            g.wait_for_timeout(2500)
+            g.screenshot(path='rapport/3-fiche-jeu.png')
+            g.evaluate('retour()')
+        g.click('#liste [data-v]')
+    dit('jeux : premier', un, 'dans la liste', cinq, 'sur', len(B))
     # Ajout d'un objet personnel, puis retrouvaille apres redemarrage.
     g.set_input_files('#file', L[0][0])
     g.wait_for_selector('#liste:not([hidden])')

@@ -31,8 +31,6 @@ UA = {'User-Agent': 'scanner-retro/0.2 (https://github.com/MrSamafu/scanner-retr
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(RAP, exist_ok=True)
 MODELES = {
-    'clip-b32': ('Xenova/clip-vit-base-patch32', 77, [.48145466, .4578275, .40821073], [.26862954, .26130258, .27577711]),
-    'clip-b16': ('Xenova/clip-vit-base-patch16', 77, [.48145466, .4578275, .40821073], [.26862954, .26130258, .27577711]),
     'siglip-b16': ('Xenova/siglip-base-patch16-224', 64, [.5] * 3, [.5] * 3),
 }
 GABARITS = ['a photo of a {}.', 'a close-up photo of a {} on a table.', 'a {}, video game hardware.', 'a photo of a used {} held in a hand.']
@@ -105,25 +103,62 @@ EXCLU |= set('patent plug connector cartridge price exhibit logos inserted port 
 DEBUT = time.time()
 
 
-def titre_ok(it, titre):
-    t, colle = set(mots(titre)), ''.join(mots(titre))
-    return not (t & EXCLU - set(mots(it['q']))) and all(m in t or (len(m) > 3 and m in colle) for m in mots(it['q']))
+PIECES = set('controller controllers gamepad joystick memory card cards cable cables adapter adaptor modem keyboard mouse stick remote motherboard '
+             'open opened disassembled breakdown interior multitap pad pads gun battery charger power supply led screen port'.split())
+CLES = []  # (objet, mots de la recherche), rempli apres lecture du catalogue
 
 
-def photos(it):
+def cle(it, q):
+    m = mots(q)
+    return m if it['type'] != 'C' or len(m) < 2 else [x for x in m if x not in ('console', 'computer')]
+
+
+def proprietaire(titre):
+    """Objet le plus precis que le titre designe, ou None. Etiquette independante du modele."""
+    l = mots(titre)
+    t, colle = set(l), ''.join(l)
+    if t & EXCLU:
+        return None
+    r = None
+    for i, m in CLES:
+        if not all(x in t or (len(x) > 4 and x in colle) for x in m):
+            continue
+        if C[i]['type'] == 'C' and (t & PIECES) - set(m) or C[i]['type'] == 'A' and t & {'console', 'wcontroller', 'set'} - set(m):
+            continue
+        k = (len(m), len(''.join(m)), C[i]['type'] == 'A')
+        if r is None or k > r[0]:
+            r = (k, i)
+    return r and r[1]
+
+
+def photos(i):
+    r = {}
+    for q in C[i]['q'].split(';'):
+        for p in cherche(C[i], q, i):
+            if proprietaire(p['t']) == i:
+                r.setdefault(p['u'], p)
+    r = list(r.values())
+    # Reparties sur toute la liste : les premieres se ressemblent souvent.
+    return r if len(r) <= MAXI else [r[int(k * len(r) / MAXI)] for k in range(MAXI)]
+
+
+MAXI = 32
+
+
+def cherche(it, q, i):
     """Photos Commons dont le titre contient tous les mots recherches : etiquette independante du modele."""
-    f = os.path.join(CACHE, hashlib.md5(('v3' + it['q']).encode()).hexdigest() + '.json')
+    f = os.path.join(CACHE, hashlib.md5(('v3' + q).encode()).hexdigest() + '.json')
     if os.path.exists(f):
         L = json.load(open(f))
     else:
         base = dict(action='query', format='json', prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=500,
                     iiextmetadatafilter='LicenseShortName|Artist')
         # D'abord les categories et les debuts de noms de fichiers : fiable, sans le moteur de recherche.
-        court = re.sub(r' (console|controller|computer)$', '', it['q'])
+        court = re.sub(r' (console|controller|computer)$', '', q)
         marque = it['marque'].split(' / ')[0]
         pg, complet = {}, True
         req = [{'generator': 'categorymembers', 'gcmtitle': 'Category:' + c, 'gcmtype': 'file', 'gcmlimit': 100}
-               for c in dict.fromkeys((it['q'], it['q'] + 's', court))]
+               for c in dict.fromkeys((q, q + 's', court))]
         for n in dict.fromkeys((court, f'{marque} {court}'.strip() if marque.lower() not in court.lower() else court)):
             req += [{'generator': 'allimages', 'gaiprefix': n.replace(' ', x), 'gailimit': 100} for x in ('-', '_')]
         for r in req:
@@ -132,9 +167,9 @@ def photos(it):
             for k, v in r.get('query', {}).get('pages', {}).items():
                 pg.setdefault(k, {**v, 'index': len(pg)})
             time.sleep(.5)
-        ok = sum(titre_ok(it, v['title'][5:]) for v in pg.values())
+        ok = sum(proprietaire(v['title'][5:]) == i for v in pg.values())
         if ok < 6 and time.time() - DEBUT < 1200 and etats['recherche occupee'] < 12:
-            r = api({**base, 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 30, 'gsrsearch': it['q'] + ' filetype:bitmap'})
+            r = api({**base, 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 30, 'gsrsearch': q + ' filetype:bitmap'})
             if 'error' in r:
                 etats['recherche occupee'] += 1
                 complet = complet and ok >= 3
@@ -152,14 +187,14 @@ def photos(it):
         if complet:  # sinon, sera retente a la prochaine fabrication
             json.dump(L, open(f, 'w'))
         time.sleep(1.2)
-    return [p for p in L if titre_ok(it, p['t'])][:14]
+    return L
 
 
 def image(p):
     f = os.path.join(CACHE, hashlib.md5(p['u'].encode()).hexdigest() + '.jpg')
     if not os.path.exists(f):
         d = lire(p['u'])
-        time.sleep(.4)
+        time.sleep(.15)
         if not d:
             return None
         try:
@@ -215,17 +250,15 @@ class Modele:
 
 C = catalogue()
 dit(f'{len(C)} entrees :', dict(collections.Counter(c['type'] for c in C)))
+CLES = [(i, cle(c, q)) for i, c in enumerate(C) for q in c['q'].split(';') if q]
 vus, P = {}, []
 for i, c in enumerate(C):
     if c['q']:
-        for p in photos(c):
+        for p in photos(i):
             f = image(p)
             if f:
                 P.append((i, p, f))
                 vus.setdefault(p['u'], set()).add(i)
-# Une photo trouvee pour plusieurs objets va au plus precis (recherche la plus longue).
-best = {u: max(s, key=lambda i: len(mots(C[i]['q']))) for u, s in vus.items()}
-P = [x for x in P if best[x[1]['u']] == x[0]]
 Y = np.array([x[0] for x in P])
 dit('nouvelles recherches', dict(etats))
 dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, codes', dict(codes))
@@ -251,38 +284,51 @@ def poids(T, V, masque, b):
     return np.array(W)
 
 
+def affine(W, x, y, lam, tours=250):
+    """Ajuste les vecteurs sur les photos (regression logistique), sans trop s'eloigner du depart."""
+    W0 = W * 30
+    W, m, v = W0.copy(), 0, 0
+    b = np.zeros(len(W))
+    n = np.bincount(y, minlength=len(W))
+    pw = 1 / np.sqrt(n[y])
+    pw /= pw.sum()
+    for t in range(1, tours + 1):
+        z = x @ W.T
+        z = np.exp(z - z.max(1, keepdims=True))
+        z /= z.sum(1, keepdims=True)
+        z[np.arange(len(y)), y] -= 1
+        g = (z * pw[:, None]).T @ x + lam * (W - W0)
+        m, v = .9 * m + .1 * g, .999 * v + .001 * g * g
+        W = W - .05 * (m / (1 - .9 ** t)) / (np.sqrt(v / (1 - .999 ** t)) + 1e-8)
+    return W / 30
+
+
 def mesure(S, y):
     o = np.argsort(-S, 1)
     return np.mean(o[:, 0] == y), np.mean([a in b[:5] for a, b in zip(y, o)])
 
 
+nom = 'siglip-b16'
+m = Modele(nom)
+T = nz(np.mean([m.textes([g.format(c['en']) for c in C]) for g in GABARITS], 0))
+V = m.images([x[2] for x in P])
+mi = V[~essai].mean(0)
+X = V - mi  # centre : sans cela, quelques objets « attirent » toutes les photos
 res = {}
-for nom in MODELES:
-    try:
-        t0 = time.time()
-        m = Modele(nom)
-        T = nz(np.mean([m.textes([g.format(c['en']) for c in C]) for g in GABARITS], 0))
-        t1 = time.time()
-        V = m.images([x[2] for x in P])
-        ms = (time.time() - t1) / len(P) * 1000
-        a = mesure(V[essai] @ (T - T.mean(0)).T, Y[essai])
-        dit(f'{nom:11} {os.path.getsize(m.f) / 1e6:.0f} Mo, {ms:.0f} ms/image | description seule : top1 {a[0]:.0%} top5 {a[1]:.0%}')
-        for b in (.3, .5, .7, .85):
-            r = mesure(V[essai] @ poids(T, V, ~essai, b).T, Y[essai])
-            dit(f'{"":11} avec photos {b:.2f} : top1 {r[0]:.0%} top5 {r[1]:.0%}')
-            res[nom, b] = (r[1] + r[0], m, T, V)
-    except Exception as e:
-        dit(nom, 'ECHEC', repr(e)[:300])
-if not res:
-    sys.exit(1)
-# A resultat proche (1 point), le modele le plus rapide l'emporte.
-mx = max(v[0] for v in res.values())
-rapide = list(MODELES)
-(nom, b) = min((k for k, v in res.items() if v[0] >= mx - .02), key=lambda k: (rapide.index(k[0]), -res[k][0]))
-_, m, T, V = res[nom, b]
-dit('CHOIX', nom, b, 'essai sur', int(essai.sum()), 'photos')
-W = poids(T, V, ~essai, b)
-S = V[essai] @ W.T
+for b in (.5, .7, .85):
+    W0 = poids(T, V, ~essai, b)
+    r = mesure(X[essai] @ W0.T, Y[essai])
+    dit(f'photos {b:.2f} sans ajustement : top1 {r[0]:.0%} top5 {r[1]:.0%}')
+    res[b, 0] = (sum(r), W0)
+    for lam in (1e-5, 1e-4, 1e-3):
+        W = affine(W0, X[~essai], Y[~essai], lam)
+        r = mesure(X[essai] @ W.T, Y[essai])
+        dit(f'             ajuste {lam} : top1 {r[0]:.0%} top5 {r[1]:.0%}')
+        res[b, lam] = (sum(r), W)
+b, lam = max(res, key=lambda k: res[k][0])
+W = res[b, lam][1]
+dit('CHOIX', b, lam, 'essai sur', int(essai.sum()), 'photos')
+S = X[essai] @ W.T
 # Echelle des probabilites : celle qui decrit le mieux les photos de test.
 nll = {}
 for e in (10, 15, 20, 30, 40, 60, 80, 120, 160):
@@ -301,7 +347,10 @@ dit('bon type (console / accessoire / jeu / autre) :', f'{np.mean(types[o[:, 0]]
 for j, i in enumerate(Y[essai]):
     if noms[i] in ('Manette Xbox One', 'Manette Xbox Series'):
         dit('  ', noms[i], '->', [noms[x] for x in o[j][:5]])
-dit('Manette Xbox One :', [x[1]['t'] for x in P if noms[x[0]] == 'Manette Xbox One'])
+for j, i in enumerate(Y[essai]):
+    if noms[i] in ('GameCube', 'Carte mémoire GameCube', 'Game Boy Player'):
+        dit('  ', noms[i], '->', [f'{noms[x]} {pr[j][x]:.2f}' for x in o[j][:4]])
+dit('photos par objet :', {noms[i]: n for i, n in collections.Counter(Y.tolist()).most_common()})
 dit('Erreurs :')
 F = [x for x, e in zip(P, essai) if e]
 for j in np.where(~ok)[0][:60]:
@@ -321,7 +370,11 @@ for (i, p, f), v in zip(P, V):
 dit(f'couleur juste : {g}/{n} photos dont le titre donne la couleur')
 
 # Livraison : toutes les photos servent, test compris.
-W = poids(T, V, np.ones(len(P), bool), b)
+tout = np.ones(len(P), bool)
+mi = V.mean(0)
+W = poids(T, V, tout, b)
+if lam:
+    W = affine(W, V - mi, Y, lam)
 q = np.abs(W).max() / 127
 W8 = np.round(W / q).astype('i1')
 W8.tofile(os.path.join(WWW, 'materiel.bin'))
@@ -331,13 +384,13 @@ for i, c in enumerate(C):
     k = np.where(Y == i)[0]
     if len(k):
         # Photo de reference : bien reconnue par le modele, pour eviter un titre trompeur.
-        s = V[k] @ W.T
+        s = (V[k] - mi) @ W.T
         j = max(range(len(k)), key=lambda a: s[a][i] - np.delete(s[a], i).max())
         p = P[k[j]][1]
         r = [p['u'], p['page'], p['aut'], p['lic']]
     objets.append([c['type'], c['nom'], c['marque'], c['plat'], c['an'], c['info'], r])
 json.dump(dict(modele=nom, dim=int(W.shape[1]), pas=float(q), ech=ech, moy=m.m, ect=m.s, sortie=m.sortie, objets=objets,
-               mi=[round(float(x), 5) for x in V.mean(0)], couleurs=[c[0] for c in COULEURS],
+               mi=[round(float(x), 5) for x in mi], biais=[round(float(x), 5) for x in -(W @ mi)], couleurs=[c[0] for c in COULEURS],
                cv={t: np.round(a - a.mean(0), 5).tolist() for t, a in CV.items()}),
           open(os.path.join(WWW, 'materiel.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 shutil.copyfile(m.f, os.path.join(WWW, 'materiel.onnx'))

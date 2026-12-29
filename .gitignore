@@ -5,4 +5,8 @@ rapport/
 *.jks
 *.b64
 www/materiel.*
+www/games.json
+www/j?.bin
+base/
+base-jeux.tgz
 __pycache__/

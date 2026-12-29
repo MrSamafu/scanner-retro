@@ -11,7 +11,7 @@ C|Atari 5200|Atari||1982|Atari 5200 console||
 C|Vectrex|GCE / MB||1982|Vectrex console with built-in vertical vector screen||Écran vectoriel intégré.
 C|Sega SG-1000|Sega||1983|Sega SG-1000 console||
 C|Famicom|Nintendo||1983|Nintendo Famicom red and white console|Famicom console|Version japonaise de la NES, manettes reliées à la console.
-C|NES|Nintendo||1985|Nintendo Entertainment System NES grey front-loading console|NES console|Panne fréquente : connecteur 72 broches usé.
+C|NES|Nintendo||1985|Nintendo Entertainment System NES grey front-loading console|NES console;Nintendo Entertainment System|Panne fréquente : connecteur 72 broches usé.
 C|NES modèle 2 (Top Loader)|Nintendo|NES|1993|Nintendo NES-101 top loader console|NES-101|
 C|Atari 7800|Atari||1986|Atari 7800 console||
 C|Master System|Sega||1985|Sega Master System model 1 black and red console|Sega Master System|Commercialisée d'abord au Japon sous le nom Mark III.
@@ -19,49 +19,49 @@ C|Master System II|Sega|Master System|1990|Sega Master System II small black con
 C|PC Engine|NEC||1987|NEC PC Engine small white console|PC Engine console|
 C|TurboGrafx-16|NEC|PC Engine|1989|NEC TurboGrafx-16 black console|TurboGrafx-16|Version américaine de la PC Engine.
 C|SuperGrafx|NEC|PC Engine|1989|NEC PC Engine SuperGrafx console||
-C|Mega Drive|Sega||1988|Sega Mega Drive Genesis model 1 black console|Sega Mega Drive console|Vendue sous le nom Genesis en Amérique du Nord.
-C|Mega Drive II|Sega|Mega Drive|1993|Sega Mega Drive 2 Genesis model 2 square black console|Mega Drive 2|
+C|Mega Drive|Sega||1988|Sega Mega Drive Genesis model 1 black console|Sega Mega Drive console;Sega Mega Drive;Sega Genesis Mod1;Sega Genesis|Vendue sous le nom Genesis en Amérique du Nord.
+C|Mega Drive II|Sega|Mega Drive|1993|Sega Mega Drive 2 Genesis model 2 square black console|Mega Drive 2;Mega Drive II;Sega Genesis Mod2;Genesis 2|
 C|Mega-CD|Sega|Mega Drive|1991|Sega Mega-CD Sega CD add-on|Sega Mega-CD|
 C|Mega Drive 32X|Sega|Mega Drive|1994|Sega 32X mushroom shaped add-on on a Mega Drive|Sega 32X|
 C|Neo Geo AES|SNK||1990|SNK Neo Geo AES large black console|Neo Geo AES|
 C|Neo Geo CD|SNK||1994|SNK Neo Geo CD console||
-C|Super Nintendo|Nintendo||1990|Super Nintendo SNES PAL Super Famicom grey console with rounded shape|Super Famicom console|Le plastique jaunit souvent avec l'âge.
-C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|Super Nintendo|
+C|Super Nintendo|Nintendo||1990|Super Nintendo SNES PAL Super Famicom grey console with rounded shape|Super Famicom console;Super Famicom;SNES PAL|Le plastique jaunit souvent avec l'âge.
+C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|SNES console;Super Nintendo Entertainment System;SNES Mod1|
 C|Philips CD-i|Philips||1991|Philips CD-i player console|Philips CD-i|
 C|Amiga CD32|Commodore||1993|Commodore Amiga CD32 console||
 C|3DO|Panasonic / GoldStar||1993|Panasonic 3DO Interactive Multiplayer console|Panasonic 3DO|
 C|Atari Jaguar|Atari||1993|Atari Jaguar console||
 C|PC-FX|NEC||1994|NEC PC-FX white tower console||
 C|Saturn|Sega||1994|Sega Saturn console|Sega Saturn|
-C|PlayStation|Sony||1994|Sony PlayStation 1 original grey console|PlayStation console|
+C|PlayStation|Sony||1994|Sony PlayStation 1 original grey console|PlayStation console;PlayStation SCPH 1000;PlayStation|
 C|PS one|Sony|PlayStation|2000|Sony PS one small white rounded console|PSOne|
 C|Virtual Boy|Nintendo||1995|Nintendo Virtual Boy red and black tabletop headset console|Virtual Boy|
 C|Apple Bandai Pippin|Bandai||1996|Apple Bandai Pippin console|Bandai Pippin|
-C|Nintendo 64|Nintendo||1996|Nintendo 64 console|Nintendo 64 console|
-C|Dreamcast|Sega||1998|Sega Dreamcast white console|Dreamcast console|
-C|PlayStation 2|Sony||2000|Sony PlayStation 2 fat original black console|PlayStation 2 console|
+C|Nintendo 64|Nintendo||1996|Nintendo 64 console|Nintendo 64 console;Nintendo 64;N64|
+C|Dreamcast|Sega||1998|Sega Dreamcast white console|Dreamcast console;Dreamcast|
+C|PlayStation 2|Sony||2000|Sony PlayStation 2 fat original black console|PlayStation 2 console;PlayStation 2;PS2|
 C|PlayStation 2 Slim|Sony|PlayStation 2|2004|Sony PlayStation 2 slim thin black console|PlayStation 2 slim|
-C|GameCube|Nintendo||2001|Nintendo GameCube cube shaped console|GameCube console|
-C|Xbox|Microsoft||2001|original Microsoft Xbox 2001 large black console|Xbox console|Le condensateur d'horloge des premiers modèles peut fuir.
-C|Xbox 360|Microsoft||2005|Microsoft Xbox 360 white console|Xbox 360 console|
+C|GameCube|Nintendo||2001|Nintendo GameCube cube shaped console|GameCube console;GameCube|
+C|Xbox|Microsoft||2001|original Microsoft Xbox 2001 large black console|Xbox console;Original Xbox;Xbox|Le condensateur d'horloge des premiers modèles peut fuir.
+C|Xbox 360|Microsoft||2005|Microsoft Xbox 360 white console|Xbox 360 console;Xbox 360|
 C|Xbox 360 S|Microsoft|Xbox 360|2010|Microsoft Xbox 360 S slim glossy black console|Xbox 360 S|
 C|Xbox 360 E|Microsoft|Xbox 360|2013|Microsoft Xbox 360 E console|Xbox 360 E|
-C|PlayStation 3|Sony||2006|Sony PlayStation 3 original fat glossy black console|PlayStation 3 console|
-C|PlayStation 3 Slim|Sony|PlayStation 3|2009|Sony PlayStation 3 slim matte black console|PlayStation 3 slim|
-C|PlayStation 3 Ultra Slim|Sony|PlayStation 3|2012|Sony PlayStation 3 super slim console with sliding disc cover|PlayStation 3 super slim|
-C|Wii|Nintendo||2006|Nintendo Wii console|Nintendo Wii console|
+C|PlayStation 3|Sony||2006|Sony PlayStation 3 original fat glossy black console|PlayStation 3 console;PlayStation 3;PS3|
+C|PlayStation 3 Slim|Sony|PlayStation 3|2009|Sony PlayStation 3 slim matte black console|PlayStation 3 slim;PS3 slim|
+C|PlayStation 3 Ultra Slim|Sony|PlayStation 3|2012|Sony PlayStation 3 super slim console with sliding disc cover|PlayStation 3 super slim;PS3 super slim;PlayStation 3 ultra slim|
+C|Wii|Nintendo||2006|Nintendo Wii console|Nintendo Wii console;Wii console;Nintendo Wii|
 C|Wii Mini|Nintendo|Wii|2012|Nintendo Wii Mini red and black console|Wii Mini|
-C|Wii U|Nintendo||2012|Nintendo Wii U console with GamePad|Wii U console|
-C|PlayStation 4|Sony||2013|Sony PlayStation 4 original black slanted console|PlayStation 4 console|
-C|PlayStation 4 Slim|Sony|PlayStation 4|2016|Sony PlayStation 4 slim console|PlayStation 4 slim|
+C|Wii U|Nintendo||2012|Nintendo Wii U console with GamePad|Wii U console;Wii U|
+C|PlayStation 4|Sony||2013|Sony PlayStation 4 original black slanted console|PlayStation 4 console;PlayStation 4;PS4|
+C|PlayStation 4 Slim|Sony|PlayStation 4|2016|Sony PlayStation 4 slim console|PlayStation 4 slim;PS4 slim|
 C|PlayStation 4 Pro|Sony|PlayStation 4|2016|Sony PlayStation 4 Pro three layer console|PlayStation 4 Pro|
-C|Xbox One|Microsoft||2013|Microsoft Xbox One original large black console|Xbox One console|
+C|Xbox One|Microsoft||2013|Microsoft Xbox One original large black console|Xbox One console;Xbox One|
 C|Xbox One S|Microsoft|Xbox One|2016|Microsoft Xbox One S white console|Xbox One S|
 C|Xbox One X|Microsoft|Xbox One|2017|Microsoft Xbox One X black console|Xbox One X|
 C|Xbox Series X|Microsoft||2020|Microsoft Xbox Series X black tower console|Xbox Series X|
 C|Xbox Series S|Microsoft|Xbox Series|2020|Microsoft Xbox Series S white console with round black vent|Xbox Series S|
-C|PlayStation 5|Sony||2020|Sony PlayStation 5 white and black tall console|PlayStation 5 console|
-C|PlayStation 5 Slim|Sony|PlayStation 5|2023|Sony PlayStation 5 slim console with split side panels|PlayStation 5 slim|
+C|PlayStation 5|Sony||2020|Sony PlayStation 5 white and black tall console|PlayStation 5;PS5|
+C|PlayStation 5 Slim|Sony|PlayStation 5|2023|Sony PlayStation 5 slim console with split side panels|PlayStation 5 slim;PS5 slim|
 C|PlayStation 5 Pro|Sony|PlayStation 5|2024|Sony PlayStation 5 Pro console with three black stripes|PlayStation 5 Pro|
 C|Nintendo Switch|Nintendo||2017|Nintendo Switch console with red and blue Joy-Con|Nintendo Switch|
 C|Nintendo Switch OLED|Nintendo|Switch|2021|Nintendo Switch OLED model with white Joy-Con and white dock|Nintendo Switch OLED|
@@ -96,7 +96,7 @@ C|TurboExpress / PC Engine GT|NEC|PC Engine|1990|NEC TurboExpress PC Engine GT h
 C|Neo Geo Pocket|SNK||1998|SNK Neo Geo Pocket Color handheld|Neo Geo Pocket|
 C|WonderSwan|Bandai||1999|Bandai WonderSwan handheld|WonderSwan|
 C|N-Gage|Nokia||2003|Nokia N-Gage gaming phone|Nokia N-Gage|
-C|Pokémon mini|Nintendo||2001|Nintendo Pokemon mini tiny handheld console|Pokemon mini console|
+C|Pokémon mini|Nintendo||2001|Nintendo Pokemon mini tiny handheld console|Pokemon mini|
 C|Nintendo DS|Nintendo||2004|original Nintendo DS thick silver dual screen handheld|Nintendo DS|
 C|Nintendo DS Lite|Nintendo|Nintendo DS|2006|Nintendo DS Lite glossy dual screen handheld|Nintendo DS Lite|
 C|Nintendo DSi|Nintendo|Nintendo DS|2008|Nintendo DSi matte dual screen handheld with camera|Nintendo DSi|
@@ -104,27 +104,27 @@ C|Nintendo 3DS|Nintendo||2011|Nintendo 3DS handheld|Nintendo 3DS|
 C|Nintendo 3DS XL|Nintendo|Nintendo 3DS|2012|Nintendo 3DS XL large handheld|Nintendo 3DS XL|
 C|Nintendo 2DS|Nintendo|Nintendo 3DS|2013|Nintendo 2DS wedge shaped slate handheld|Nintendo 2DS|
 C|New Nintendo 2DS XL|Nintendo|Nintendo 3DS|2017|New Nintendo 2DS XL folding handheld|New Nintendo 2DS XL|
-C|PSP|Sony||2004|Sony PSP PlayStation Portable handheld|PlayStation Portable|Vérifier que la batterie n'est pas gonflée.
+C|PSP|Sony||2004|Sony PSP PlayStation Portable handheld|PlayStation Portable;PSP|Vérifier que la batterie n'est pas gonflée.
 C|PSP Go|Sony|PSP|2009|Sony PSP Go sliding handheld|PSP Go|
 C|PS Vita|Sony||2011|Sony PlayStation Vita handheld|PlayStation Vita|
 C|PlayStation Portal|Sony|PlayStation 5|2023|PlayStation Portal remote player white controller halves with screen|PlayStation Portal|
 C|Steam Deck|Valve||2022|Valve Steam Deck handheld PC|Steam Deck|
 C|Asus ROG Ally|Asus||2023|Asus ROG Ally white handheld gaming PC|ROG Ally|
-C|Playdate|Panic||2022|Panic Playdate small yellow handheld with crank|Playdate console|
+C|Playdate|Panic||2022|Panic Playdate small yellow handheld with crank|Playdate;Panic Playdate|
 C|Evercade|Blaze||2020|Evercade retro handheld console|Evercade|
 # Manettes
 A|Joystick Atari 2600|Atari|Atari 2600|1977|Atari 2600 CX40 black joystick with one red button|Atari joystick|
-A|Paddle Atari 2600|Atari|Atari 2600|1977|Atari 2600 paddle controller with round knob|Atari paddle|
+A|Paddle Atari 2600|Atari|Atari 2600|1977|Atari 2600 paddle controller with round knob|Atari paddle;Atari paddles;Atari 2600 paddle|
 A|Manette Intellivision|Mattel|Intellivision|1979|Intellivision controller with number keypad and gold disc|Intellivision controller|
 A|Manette ColecoVision|Coleco|ColecoVision|1982|ColecoVision controller with number keypad and short stick|ColecoVision controller|
-A|Manette NES|Nintendo|NES|1985|Nintendo NES rectangular controller with two red buttons|NES controller|
-A|Manette NES Advantage|Nintendo|NES|1987|NES Advantage arcade stick|NES Advantage|
+A|Manette NES|Nintendo|NES|1985|Nintendo NES rectangular controller with two red buttons|NES controller;NES gamepad|
+A|Manette NES Advantage|Nintendo|NES|1987|NES Advantage arcade stick|NES Advantage;Nintendo Advantage|
 A|Manette Famicom|Nintendo|Famicom|1983|Famicom red and gold rectangular controller|Famicom controller|
 A|Manette Master System|Sega|Master System|1985|Sega Master System control pad rectangular black with two buttons|Master System controller|
 A|Manette PC Engine|NEC|PC Engine|1987|PC Engine TurboGrafx-16 rectangular control pad|PC Engine controller|
-A|Manette Mega Drive 3 boutons|Sega|Mega Drive|1988|Sega Mega Drive Genesis three button black controller|Mega Drive controller|
-A|Manette Mega Drive 6 boutons|Sega|Mega Drive|1993|Sega Mega Drive Genesis six button controller|Mega Drive 6 button|
-A|Manette Super Nintendo|Nintendo|Super Nintendo|1990|Super Nintendo SNES controller with red yellow blue green buttons|SNES controller|
+A|Manette Mega Drive 3 boutons|Sega|Mega Drive|1988|Sega Mega Drive Genesis three button black controller|Mega Drive controller;Mega Drive control pad;Genesis controller;Genesis 3 button|
+A|Manette Mega Drive 6 boutons|Sega|Mega Drive|1993|Sega Mega Drive Genesis six button controller|Mega Drive 6 button;Genesis 6 button;Six button pad|
+A|Manette Super Nintendo|Nintendo|Super Nintendo|1990|Super Nintendo SNES controller with red yellow blue green buttons|SNES controller;Super Nintendo controller;Super Famicom controller|
 A|Manette Neo Geo AES (stick)|SNK|Neo Geo|1990|Neo Geo AES arcade stick controller|Neo Geo controller|
 A|Manette 3DO|Panasonic|3DO|1993|Panasonic 3DO controller|3DO controller|
 A|Manette Jaguar|Atari|Jaguar|1993|Atari Jaguar controller with number keypad|Jaguar controller|
@@ -139,42 +139,42 @@ A|Manette GameCube|Nintendo|GameCube|2001|Nintendo GameCube controller with gree
 A|WaveBird|Nintendo|GameCube|2002|Nintendo WaveBird wireless grey GameCube controller|WaveBird|Ne fonctionne qu'avec son récepteur.
 A|Manette Xbox « Duke »|Microsoft|Xbox|2001|original Xbox Duke large black controller with big round logo|Xbox Duke controller|
 A|Manette Xbox Controller S|Microsoft|Xbox|2002|original Xbox Controller S smaller black controller with coloured jewel buttons|Xbox Controller S|
-A|Manette Xbox 360|Microsoft|Xbox 360|2005|Xbox 360 wireless controller with silver guide button|Xbox 360 controller|
-A|SIXAXIS / DualShock 3|Sony|PlayStation 3|2006|Sony SIXAXIS DualShock 3 PS3 wireless controller|DualShock 3|
-A|Wiimote|Nintendo|Wii|2006|Nintendo Wii Remote white wand controller|Wii Remote|
-A|Nunchuk Wii|Nintendo|Wii|2006|Nintendo Wii Nunchuk attachment|Wii Nunchuk|
+A|Manette Xbox 360|Microsoft|Xbox 360|2005|Xbox 360 wireless controller with silver guide button|Xbox 360 controller;Xbox 360 wireless controller|
+A|SIXAXIS / DualShock 3|Sony|PlayStation 3|2006|Sony SIXAXIS DualShock 3 PS3 wireless controller|DualShock 3;Sixaxis|
+A|Wiimote|Nintendo|Wii|2006|Nintendo Wii Remote white wand controller|Wii Remote;Wiimote|
+A|Nunchuk Wii|Nintendo|Wii|2006|Nintendo Wii Nunchuk attachment|Wii Nunchuk;Nunchuk|
 A|Manette classique Wii|Nintendo|Wii|2006|Wii Classic Controller|Wii Classic Controller|
 A|Wii Balance Board|Nintendo|Wii|2007|Wii Balance Board white platform|Wii Balance Board|
 A|GamePad Wii U|Nintendo|Wii U|2012|Wii U GamePad controller with touchscreen|Wii U GamePad|
 A|Manette Wii U Pro|Nintendo|Wii U|2012|Wii U Pro Controller|Wii U Pro Controller|
 A|DualShock 4|Sony|PlayStation 4|2013|Sony DualShock 4 PS4 controller with touchpad and light bar|DualShock 4|
-A|Manette Xbox One|Microsoft|Xbox One|2013|Xbox One wireless controller with ABXY buttons and glowing X logo|Xbox One controller|Modèles à partir de 2016 : Bluetooth et prise jack 3,5 mm.
+A|Manette Xbox One|Microsoft|Xbox One|2013|Xbox One wireless controller with ABXY buttons and glowing X logo|Xbox One controller;Xbox One wireless controller|Modèles à partir de 2016 : Bluetooth et prise jack 3,5 mm.
 A|Manette Xbox Elite|Microsoft|Xbox One|2015|Xbox Elite controller with metal paddles and thumbsticks|Xbox Elite controller|
 A|Xbox Adaptive Controller|Microsoft|Xbox One|2018|Xbox Adaptive Controller white with two large black round pads|Xbox Adaptive Controller|
 A|Manette Xbox Series|Microsoft|Xbox Series|2020|Xbox Series X and S wireless controller with share button and round dish d-pad|Xbox Series controller|Se distingue de la Xbox One par le bouton Partager au centre.
 A|DualSense|Sony|PlayStation 5|2020|Sony DualSense PS5 white and black controller|DualSense|
 A|DualSense Edge|Sony|PlayStation 5|2023|Sony DualSense Edge pro controller|DualSense Edge|
-A|Joy-Con|Nintendo|Switch|2017|Nintendo Switch Joy-Con small controllers|Joy-Con|
-A|Manette Switch Pro|Nintendo|Switch|2017|Nintendo Switch Pro Controller black|Nintendo Switch Pro Controller|
+A|Joy-Con|Nintendo|Switch|2017|Nintendo Switch Joy-Con small controllers|Joy-Con;Joycon|
+A|Manette Switch Pro|Nintendo|Switch|2017|Nintendo Switch Pro Controller black|Nintendo Switch Pro Controller;Switch Pro Controller|
 A|Steam Controller|Valve|PC|2015|Valve Steam Controller with two round trackpads|Steam Controller|
 A|Manette 8BitDo|8BitDo|Multi|2013|8BitDo retro style bluetooth gamepad|8BitDo|
-A|Manette PC (générique)||PC||generic USB PC gamepad|USB gamepad|
-A|Joystick PC / simulation de vol||PC||flight simulator joystick for PC|Flight joystick|
-A|Stick arcade||Multi||arcade fight stick with ball top joystick and round buttons|Arcade stick|
-A|Joystick Competition Pro|Kempston|Commodore, Amiga, Atari||Competition Pro joystick with red ball and large red buttons|Competition Pro joystick|
+A|Manette PC (générique)||PC||generic USB PC gamepad|USB gamepad;Gamepad;Logitech gamepad|
+A|Joystick PC / simulation de vol||PC||flight simulator joystick for PC|Flight joystick;Joystick Logitech;Flight stick;Thrustmaster joystick|
+A|Stick arcade||Multi||arcade fight stick with ball top joystick and round buttons|Arcade stick;Fight stick;Arcade joystick|
+A|Joystick Competition Pro|Kempston|Commodore, Amiga, Atari||Competition Pro joystick with red ball and large red buttons|Competition Pro|
 # Autres accessoires
-A|Volant||Multi||racing steering wheel controller for video games|Logitech steering wheel|
-A|Pédalier de volant||Multi||racing pedals set for video game steering wheel||
+A|Volant||Multi||racing steering wheel controller for video games|Racing wheel;Logitech G27;Logitech G29;Steering wheel controller;Thrustmaster wheel;Logitech Driving Force|
+A|Pédalier de volant||Multi||racing pedals set for video game steering wheel|Logitech pedals;Racing wheel pedals|
 A|Zapper NES|Nintendo|NES|1984|Nintendo NES Zapper light gun|NES Zapper|Ne fonctionne qu'avec un téléviseur cathodique.
 A|Light Phaser|Sega|Master System|1986|Sega Light Phaser black light gun|Sega Light Phaser|Ne fonctionne qu'avec un téléviseur cathodique.
 A|Super Scope|Nintendo|Super Nintendo|1992|Nintendo Super Scope bazooka light gun|Super Scope|
 A|GunCon / G-Con 45|Namco|PlayStation|1995|Namco GunCon G-Con 45 light gun|GunCon|
 A|Power Glove|Mattel|NES|1989|Nintendo Power Glove grey glove controller|Power Glove|
-A|R.O.B.|Nintendo|NES|1985|Nintendo R.O.B. robot|Nintendo R.O.B.|
+A|R.O.B.|Nintendo|NES|1985|Nintendo R.O.B. robot|R.O.B.;Nintendo ROB;Family Computer Robot;NES ROB|
 A|Famicom Disk System|Nintendo|Famicom|1986|Famicom Disk System red and black disk drive|Famicom Disk System|
-A|Carte mémoire PlayStation|Sony|PlayStation|1994|Sony PlayStation 1 grey memory card|PlayStation memory card|
-A|Carte mémoire PlayStation 2|Sony|PlayStation 2|2000|Sony PlayStation 2 black MagicGate 8MB memory card|PlayStation 2 memory card|
-A|Carte mémoire GameCube|Nintendo|GameCube|2001|Nintendo GameCube memory card|GameCube memory card|
+A|Carte mémoire PlayStation|Sony|PlayStation|1994|Sony PlayStation 1 grey memory card|PlayStation memory card;PSX memory card|
+A|Carte mémoire PlayStation 2|Sony|PlayStation 2|2000|Sony PlayStation 2 black MagicGate 8MB memory card|PlayStation 2 memory card;PS2 memory card|
+A|Carte mémoire GameCube|Nintendo|GameCube|2001|Nintendo GameCube memory card|GameCube memory card;GameCube Memory Card 59|
 A|VMU Dreamcast|Sega|Dreamcast|1998|Sega Dreamcast VMU memory card with small screen|Dreamcast VMU|
 A|PocketStation|Sony|PlayStation|1999|Sony PocketStation|PocketStation|
 A|Multitap||Multi||multitap adapter with several controller ports|Multitap|
@@ -194,25 +194,25 @@ A|PlayStation Move|Sony|PlayStation 3|2010|PlayStation Move controller with glow
 A|PlayStation Camera|Sony|PlayStation 4|2013|PlayStation 4 Camera bar|PlayStation Camera|
 A|PlayStation VR|Sony|PlayStation 4|2016|PlayStation VR headset|PlayStation VR|
 A|PlayStation VR2|Sony|PlayStation 5|2023|PlayStation VR2 headset|PlayStation VR2|
-A|Kinect (Xbox 360)|Microsoft|Xbox 360|2010|Xbox 360 Kinect sensor with tilting base|Kinect Xbox 360|
-A|Kinect (Xbox One)|Microsoft|Xbox One|2013|Xbox One Kinect rectangular sensor|Kinect Xbox One|
-A|Casque VR|Meta / HTC / Valve|PC|2016|virtual reality headset|Oculus Rift|
-A|Casque-micro gaming||Multi||gaming headset with microphone|Gaming headset|
+A|Kinect (Xbox 360)|Microsoft|Xbox 360|2010|Xbox 360 Kinect sensor with tilting base|Kinect Xbox 360;Xbox 360 Kinect;Kinect;Kinect sensor|
+A|Kinect (Xbox One)|Microsoft|Xbox One|2013|Xbox One Kinect rectangular sensor|Kinect Xbox One;Xbox One Kinect;Kinect 2;Kinect v2|
+A|Casque VR|Meta / HTC / Valve|PC|2016|virtual reality headset|Oculus Rift;HTC Vive;Oculus Quest;Meta Quest;Valve Index|
+A|Casque-micro gaming||Multi||gaming headset with microphone|Gaming headset;Gaming headsets|
 A|Guitare Guitar Hero|RedOctane|Multi|2005|Guitar Hero plastic guitar controller|Guitar Hero controller|
 A|Batterie Rock Band||Multi|2007|Rock Band drum kit controller|Rock Band drums|
-A|Tapis de danse||Multi||dance pad mat controller with arrows|Dance pad|
+A|Tapis de danse||Multi||dance pad mat controller with arrows|Dance pad;Dance mat;Dance Dance Revolution pad|
 A|Bongos DK|Nintendo|GameCube|2003|Donkey Konga DK Bongos drum controller|DK Bongos|
-A|Buzzers Buzz!|Sony|PlayStation 2|2005|Buzz quiz buzzers with big red button|Buzz controller PlayStation|
+A|Buzzers Buzz!|Sony|PlayStation 2|2005|Buzz quiz buzzers with big red button|Buzz buzzers;Buzz buzzer;Buzz controller|
 A|Canne à pêche Dreamcast|Sega|Dreamcast|1999|Dreamcast fishing rod controller|Dreamcast fishing controller|
-A|Maracas Samba de Amigo|Sega|Dreamcast|2000|Samba de Amigo maracas controllers|Samba de Amigo maracas|
+A|Maracas Samba de Amigo|Sega|Dreamcast|2000|Samba de Amigo maracas controllers|Samba de Amigo|
 A|Wii MotionPlus|Nintendo|Wii|2009|Wii MotionPlus attachment|Wii MotionPlus|
 A|Sensor Bar Wii|Nintendo|Wii|2006|Wii sensor bar thin black bar|Wii Sensor Bar|
-A|Dock Switch|Nintendo|Switch|2017|Nintendo Switch black dock|Nintendo Switch dock|
-A|Station de recharge manettes||Multi||controller charging dock station|Controller charging station|
+A|Dock Switch|Nintendo|Switch|2017|Nintendo Switch black dock|Nintendo Switch dock;Switch dock|
+A|Station de recharge manettes||Multi||controller charging dock station|Controller charging;Charging station controller|
 A|Amiibo|Nintendo|Multi|2014|amiibo figurine on round base|Amiibo|
-A|Figurine Skylanders|Activision|Multi|2011|Skylanders toy figure|Skylanders figure|
+A|Figurine Skylanders|Activision|Multi|2011|Skylanders toy figure|Skylanders|
 A|Disque dur Xbox 360|Microsoft|Xbox 360|2005|Xbox 360 hard drive|Xbox 360 hard drive|
-A|Bloc d'alimentation console||Multi||video game console AC power adapter brick|Console power supply|
+A|Bloc d'alimentation console||Multi||video game console AC power adapter brick|Console power supply;Nintendo AC adapter;Sega AC adapter;PlayStation AC adapter;Xbox power supply|
 A|Câble audio-vidéo||Multi||RCA composite AV cable for game console|Composite video cable|
 A|Câble péritel (SCART)||Multi||SCART connector cable|SCART cable|
 A|Souris Super Nintendo|Nintendo|Super Nintendo|1992|Super Nintendo SNES grey mouse|SNES mouse|

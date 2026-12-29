@@ -12,7 +12,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +22,10 @@ jobs:
           path: cache
           key: photos2-${{ github.run_id }}
           restore-keys: photos2-
+      - name: Base des jeux
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download base -p base-jeux.tgz && tar xzf base-jeux.tgz
       - name: Reconnaissance du matériel
         run: |
           mkdir -p rapport
@@ -64,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V=v0.2.${{ github.run_number }}
+          V=v0.3.${{ github.run_number }}
           NOTE="APK de test, Android 7 ou plus récent."
           if [ -f out/jetable ]; then NOTE="$NOTE Signé avec une clé provisoire : désinstaller la version précédente avant d'installer."; fi
           gh release create "$V" scanner-retro.apk --prerelease --target "$GITHUB_SHA" --title "Scanner rétro $V" --notes "$NOTE"
