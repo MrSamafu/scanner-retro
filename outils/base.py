@@ -52,6 +52,17 @@ P = {
     'MSX': ('Microsoft - MSX', 'MSX'), '3DO': ('The 3DO Company - 3DO', '3DO'), 'CD-i': ('Philips - CD-i', 'CD-i'),
     'ColecoVision': ('Coleco - ColecoVision', 'ColecoVision'), 'Intellivision': ('Mattel - Intellivision', 'Intellivision'),
 }
+GEN = [('1 annees 70-83', 'Atari 2600,Atari 5200,Intellivision,ColecoVision,SG-1000'),
+       ('2 8 bits', 'NES,Famicom Disk System,Master System,Atari 7800,Game Boy,Game Boy Color,Game Gear,Atari Lynx,Commodore 64,MSX'),
+       ('3 16 bits', 'Mega Drive,Mega-CD,32X,Super Nintendo,PC Engine,PC Engine CD,Neo Geo,Neo Geo CD,Atari ST,Amiga,Amiga CD32,CD-i'),
+       ('4 32-64 bits', 'PlayStation,Saturn,Nintendo 64,3DO,Atari Jaguar,PC-FX,Virtual Boy,Neo Geo Pocket,Neo Geo Pocket Color,WonderSwan,WonderSwan Color'),
+       ('5 annees 2000', 'Dreamcast,PlayStation 2,GameCube,Xbox,Game Boy Advance,Pokémon mini'),
+       ('6 2005-2012', 'Xbox 360,PlayStation 3,Wii,Nintendo DS,PSP'),
+       ('7 recents', 'PS Vita,Nintendo 3DS,Wii U,PlayStation 4,Xbox One,Nintendo Switch,PlayStation 5,Xbox Series')]
+GEN_L = GEN
+GEN = {p: g for g, l in GEN_L for p in l.split(',')}
+CARTOUCHE = set('Atari 2600,Atari 5200,Atari 7800,Intellivision,ColecoVision,SG-1000,NES,Master System,Game Boy,Game Boy Color,Game Boy Advance,Game Gear,Atari Lynx,'
+                'MSX,Mega Drive,32X,Super Nintendo,PC Engine,Neo Geo,Nintendo 64,Atari Jaguar,Virtual Boy,Neo Geo Pocket,Neo Geo Pocket Color,WonderSwan,WonderSwan Color'.split(','))
 MAUVAIS = re.compile(r'\((Beta|Proto|Demo|Sample|Pirate|Unl|Aftermarket|Taikenban|Kiosk|Program|Test|Hack|Debug|Promo|Possible|Update|'
                      r'Virtual Console|Disc [2-9]|Disk [2-9]|Side B|Trade Demo|PD|DLC|Theme|Avatar)[^)]*\)|\[(BIOS|b|h|t|a)|'
                      r'^Interactive Multi-Game|Action Replay|^Xploder|^GameShark|Magazine|Demo Disc|Demo CD', re.I)
@@ -89,7 +100,7 @@ QID = {'Xbox': 'Q132020', 'Xbox 360': 'Q48263', 'Xbox One': 'Q13361286', 'PlaySt
        'Mega Drive': 'Q10676', 'Master System': 'Q209868', 'Game Gear': 'Q751719', 'Saturn': 'Q200912', 'Dreamcast': 'Q184198', 'Mega-CD': 'Q1047516',
        '32X': 'Q1063978', 'Atari ST': 'Q627302', 'Amiga': 'Q100047', '3DO': 'Q229429', 
        'Neo Geo Pocket Color': 'Q1977455'}
-AUTRES = {'Mega Drive': ('segagenesis', 'megadrive', 'segamegadrivegenesis', 'segamegadrive'), 'Mega-CD': ('segacd', 'megacd', 'segamegacd'),
+AUTRES = {'Mega Drive': ('genesis', 'segagenesis', 'megadrive', 'segamegadrivegenesis', 'segamegadrive'), 'Mega-CD': ('segacd', 'megacd', 'segamegacd'),
           'Master System': ('segamastersystem', 'mastersystem'), '32X': ('sega32x', '32x'), 'Famicom Disk System': ('famicomdisksystem', 'familycomputerdisksystem'),
           'PC Engine CD': ('turbografxcd', 'turbografxcdromsup2sup', 'cdrom2'), 'Atari ST': ('atarist',)}
 pannes = collections.Counter()
@@ -117,15 +128,20 @@ def plateforme(nom, wd):
     c = [QID[nom]] if nom in QID else []
     x = lire('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode(dict(action='wbsearchentities', search=wd, language='en', format='json', limit=7)))
     c += [e['id'] for e in json.loads(x or b'{}').get('search', [])]
-    m = {}
+    m, noms = {}, []
     if c:
         v = ' '.join('wd:' + e for e in dict.fromkeys(c))
         for r in sparql(f'SELECT ?p ?l (COUNT(?g) AS ?n) WHERE {{ VALUES ?p {{ {v} }} ?g wdt:P400 ?p . ?p rdfs:label ?l FILTER(LANG(?l) IN ("en", "mul")) }} GROUP BY ?p ?l'):
+            noms.append((r['p'].rsplit('/', 1)[1], r['l'], r['n']))
             # Nom exact, avec ou sans la marque : « Xbox » ne doit pas donner « Xbox Series ».
             if norme(r['l']) in AUTRES.get(nom, ()) or norme(r['l']) in {m + norme(wd) for m in ('', 'nintendo', 'sega', 'sony', 'microsoft', 'philips', 'snk', 'bandai', 'atari', 'commodore')}:
                 m[r['p'].rsplit('/', 1)[1]] = (int(r['n']), r['l'])
+    if not m:  # nom inattendu, mais identifiant de la liste et mot propre a la console
+        for q, l, n in noms:
+            if q == QID.get(nom) and any(x in norme(l) for x in AUTRES.get(nom, ())):
+                m[q] = (int(n), l)
     e = max(m, key=lambda k: m[k][0]) if m else None
-    return e, m.get(e) or c
+    return e, m.get(e) or noms or c
 
 
 def liste():
@@ -133,6 +149,8 @@ def liste():
     vieux = json.load(open('ancien/jaquettes.json')) if os.path.exists('ancien/jaquettes.json') else None
     tete = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'}
     I, W = [], {}
+    cache = json.load(open('ancien/fiches.json')) if os.path.exists('ancien/fiches.json') else {}
+    vieuxG = json.load(open('ancien/wiki.json')) if os.path.exists('ancien/wiki.json') else []
     for nom, (dep, wd) in P.items():
         n = 0
         if dep and not vieux:
@@ -160,8 +178,8 @@ def liste():
             n = len(g)
             if arbre.get('truncated'):
                 dit('liste tronquee :', nom)
-        w = {}
-        if wd:
+        w = {x['id']: x for x in cache.get(nom, [])}
+        if wd and not w:
             e, det = plateforme(nom, wd)
             if e:
                 for l in ('fr', 'mul', 'en'):  # l'anglais en dernier : il l'emporte comme titre principal
@@ -191,6 +209,7 @@ def liste():
     else:
         random.Random(1).shuffle(I)
     dit('reponses en erreur', dict(pannes))
+    json.dump(W, open(f'{B}/fiches.json', 'w'), ensure_ascii=False)
     # Images des articles Wikipedia : une par jeu, avec toutes ses plateformes.
     G = {}
     for nom, L in W.items():
@@ -203,7 +222,11 @@ def liste():
                         y[k] = x[k]
     G = list(G.values())
     par = {y['wp']: y for y in G}
-    N = list(par)
+    connu = {y['wp']: y['u'] for y in vieuxG}
+    for y in G:
+        if y['wp'] in connu:
+            y['u'] = connu[y['wp']]
+    N = [n for n in par if n not in connu]
     for a in range(0, len(N), 50):
         d = json.loads(lire('https://en.wikipedia.org/w/api.php', data=urllib.parse.urlencode(dict(
             action='query', format='json', prop='pageimages', piprop='thumbnail|name', pithumbsize=500, pilicense='any', pilimit=50,
@@ -214,7 +237,13 @@ def liste():
                 y['u'] = t['source']
         time.sleep(.5)
     G = [y for y in G if y.get('u')]
-    random.Random(2).shuffle(G)
+    # Ordre stable : les anciennes d'abord, pour reprendre leurs empreintes.
+    rang = {y['wp']: i for i, y in enumerate(vieuxG)}
+    neufs = [y for y in G if y['wp'] not in rang]
+    random.Random(2).shuffle(neufs)
+    neuf = {y['wp']: y for y in G}
+    G = [neuf.get(y['wp'], y) for y in vieuxG] + neufs
+    json.dump(len(vieuxG), open(f'{B}/wiki-anciens.json', 'w'))
     json.dump(G, open(f'{B}/wiki.json', 'w'), ensure_ascii=False)
     dit(len(N), 'articles Wikipedia,', len(G), 'images de jaquette ;', dict(collections.Counter(p for y in G for p in y['P']).most_common()))
     # Titres connus de Wikidata mais sans jaquette : reconnus par le texte.
@@ -309,13 +338,18 @@ def calcul(k, n):
             print(a, len(J), round(time.time() - t), flush=True)
     W = json.load(open(f'{B}/wiki.json'))
     wi, WM, WS = [], [], []
+    vz = np.load(vieux) if os.path.exists(vieux) else {}
+    na = json.load(open(f'{B}/wiki-anciens.json')) if 'WS' in vz else 0
+    if na:
+        wi, WM, WS = vz['wi'].tolist(), list(vz['WM']), list(vz['WS'])
     with ThreadPoolExecutor(2) as ex:
-        K = list(range(k, len(W), n))
+        K = [j for j in range(k, len(W), n) if j >= na]
         for j, im in zip(K, ex.map(lambda j: (time.sleep(.3), telecharge(W[j]))[1], K)):
             if im is not None:
                 wi.append(j)
                 WM.append(mob([im])[0])
                 WS.append(sig([im])[0])
+    WT = textes([f"{W[j]['t']}, {W[j]['P'][0]} video game box cover" for j in wi]) if wi else np.zeros((0, 768))
     print('wikipedia', len(wi), len(K), round(time.time() - t), flush=True)
     # Titres sans jaquette, et titres des images d'essai pour mesurer la lecture du texte.
     X = json.load(open(f'{B}/textes.json'))
@@ -325,7 +359,7 @@ def calcul(k, n):
         z = np.load(vieux)
         ids, M, S = z['ids'], z['M'], z['S']
     np.savez(f'{B}/part-{k}.npz', ids=ids, M=np.array(M, 'f4'), S=np.array(S, 'f4'), xi=np.arange(k, len(X), n), T=T.astype('f4'),
-             wi=wi, WM=np.array(WM, 'f4').reshape(-1, 512), WS=np.array(WS, 'f4').reshape(-1, 768))
+             WT=WT.astype('f4').reshape(-1, 768), wi=wi, WM=np.array(WM, 'f4').reshape(-1, 512), WS=np.array(WS, 'f4').reshape(-1, 768))
 
 
 def textes(L):
@@ -372,6 +406,25 @@ def scene(im, dur):
     p *= np.random.uniform(.85, 1.15, 3)
     p = cv2.GaussianBlur(p, (0, 0), random.uniform(.8, 3 if dur else 1.8)) + np.random.normal(0, 7, p.shape)
     return p.clip(0, 255).astype('u1'), q
+
+
+def cartouche(im, p):
+    """Cartouche simulee : une coque, et une etiquette qui reprend une partie de la jaquette."""
+    import cv2
+    h, w = im.shape[:2]
+    bh = random.uniform(.5, .85)
+    bw = random.uniform(.85, 1)
+    y0, x0 = int(h * (1 - bh) * random.random()), int(w * (1 - bw) * random.random())
+    e = im[y0:y0 + int(h * bh), x0:x0 + int(w * bw)]
+    r = random.uniform(.9, 1.1) if p.startswith(('Game Boy', 'Neo Geo P', 'Wonder', 'Game Gear')) else random.uniform(1.1, 1.6)
+    e = cv2.resize(e, (int(330 * r ** .5), int(330 / r ** .5)), interpolation=cv2.INTER_AREA)
+    H, W = e.shape[0] + random.randrange(90, 190), e.shape[1] + random.randrange(40, 110)
+    c = np.full((H, W, 3), random.choice(((150, 150, 155), (40, 40, 42), (190, 190, 195), (70, 70, 75))), np.uint8)
+    y0, x0 = random.randrange(20, 50), (W - e.shape[1]) // 2
+    c[y0:y0 + e.shape[0], x0:x0 + e.shape[1]] = e
+    for y in range(y0 + e.shape[0] + 15, H - 6, 12):
+        c[y:y + 4, W // 6:-W // 6] = (c[0, 0] * .8).astype('u1')
+    return c
 
 
 def redresse(p, q, cote=448):
@@ -424,95 +477,127 @@ def fusion():
     tit = np.array([c.split('|')[0] for c in cle])
     plats = [{I[i]['p']} for i in ids] + [set(G[i]['P']) for i in wi]
     pos = {i: n for n, i in enumerate(ids)}
-    E = [int(os.path.basename(f)[:-4]) for f in glob.glob(f'{B}/essai/*.jpg')]
-    E = [e for e in E if e in pos]
+    # Epreuve equilibree : autant de jaquettes pour chaque generation, de la plus ancienne a la plus recente.
+    os.makedirs(f'{B}/essai', exist_ok=True)
+    deja = [int(os.path.basename(f)[:-4]) for f in glob.glob(f'{B}/essai/*.jpg')]
+    E = []
+    for g, _ in GEN_L:
+        L = sorted(e for e in deja if e in pos and GEN.get(I[e]['p']) == g)
+        random.shuffle(L)
+        reste = [int(i) for i in ids if GEN.get(I[i]['p']) == g and i not in set(L)]
+        random.shuffle(reste)
+        with ThreadPoolExecutor(8) as ex:
+            K = reste[:max(0, 110 - len(L))]
+            for i, im in zip(K, ex.map(lambda i: telecharge(I[i]), K)):
+                if im is not None:
+                    cv2.imwrite(f'{B}/essai/{i}.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, 92])
+                    L.append(i)
+        E += L[:110]
     random.shuffle(E)
-    E = E[:450]
     y = np.array([pos[e] for e in E])
+    gen = np.array([GEN[I[e]['p']] for e in E])
+    cart = np.array([I[e]['p'] in CARTOUCHE for e in E])
     mob, sig = modeles()
-    Q = {}
-    for nom, dur in (('normale', 0), ('difficile', 1)):
-        L = [scene(cv2.imread(f'{B}/essai/{e}.jpg'), dur) for e in E]
-        for cad in ('cadre', 'coins'):
-            m, s, r = [], [], []
-            for p, q in L:
-                if cad == 'cadre':  # cadre droit de l'appli, pose a peu pres
-                    a, b = q.min(0), q.max(0)
-                    d = (b - a) * np.random.uniform(-.02, .1, 2)
-                    a, b = a - d, b + d
-                    q = np.float32([a, [b[0], a[1]], b, [a[0], b[1]]])
-                else:
-                    q = q + np.random.uniform(-14, 14, (4, 2)).astype('f4')
-                c = q.mean(0)
-                m.append(mob([redresse(p, c + (q - c) * k) for k in (1, .93)]))
-                s.append(sig([carre(p, q)])[0])
-                r.append(sig([redresse(p, q)])[0])
-            Q[nom, cad] = (np.array(m)[:, :, :D], np.array(s), np.array(r))
-    meilleur = None
-    for pw in (.25, .5):
-        R = V[:, :D] * w[:D] ** -pw
-        S2 = nz((S - mu) @ R)
-        for v in (0,):  # (1 : redresse, meme resultat a 1 point pres et deux fois plus lent) SigLIP sur le carre autour du cadre, ou sur la jaquette redressee
-            for a in (0, .3, .5, .7, 1):
-                if a == 1 and (v or pw == .5):
-                    continue
-                t, l = 0, []
-                for k, (m, s, r) in Q.items():
-                    sm = np.maximum(nz(m[:, 0]) @ M2.T, nz(m[:, 1]) @ M2.T)
-                    ss = nz(((r if v else s) - mu) @ R) @ S2.T
-                    f = a * sm + (1 - a) * ss
-                    top = np.argpartition(-f, 12, 1)[:, :12]
-                    t1 = t5 = 0
-                    for j in range(len(y)):
-                        c = {}
-                        for x in top[j][np.argsort(-f[j][top[j]])]:
-                            c.setdefault(cle[x], x)
-                        c = [tit[x] == tit[y[j]] and I[E[j]]['p'] in plats[x] for x in list(c.values())[:5]]
-                        t1 += c[0]
-                        t5 += any(c)
-                    l.append(f'{k[0][:5]}/{k[1]} {t1 / len(y):.0%} {t5 / len(y):.0%}')
-                    t += t1 + t5
-                dit(f'pca {pw} {"redresse" if v else "carre   "} mobile {a} :', ' | '.join(l))
-                if not meilleur or t > meilleur[0]:
-                    meilleur = (t, pw, v, a)
-    _, pw, v, a = meilleur
-    dit('CHOIX', meilleur)
+
+    def prises(L):
+        m, s = [], []
+        for p, q in L:  # cadre droit de l'appli, pose a peu pres
+            a, b = q.min(0), q.max(0)
+            d = (b - a) * np.random.uniform(-.02, .1, 2)
+            a, b = a - d, b + d
+            q = np.float32([a, [b[0], a[1]], b, [a[0], b[1]]])
+            c = q.mean(0)
+            m.append(mob([redresse(p, c + (q - c) * k) for k in (1, .93)]))
+            s.append(sig([carre(p, q)])[0])
+        return np.array(m)[:, :, :D], np.array(s)
+    IM = [cv2.imread(f'{B}/essai/{e}.jpg') for e in E]
+    Q = {'normale': prises([scene(im, 0) for im in IM]), 'difficile': prises([scene(im, 1) for im in IM]),
+         'cartouche': prises([scene(cartouche(im, I[e]['p']), 0) for im, e in zip(IM, E)])}
+    # Trois avis sur chaque photo : l'image (deux modeles) et le titre lu.
+    pw, v = .25, 0
     R = V[:, :D] * w[:D] ** -pw
-    S2 = nz((S - mu) @ R)
-    bon, faux = [], []
-    for k, (m, s, r) in Q.items():
-        f = a * np.maximum(nz(m[:, 0]) @ M2.T, nz(m[:, 1]) @ M2.T) + (1 - a) * nz(((r if v else s) - mu) @ R) @ S2.T
+    S2 = nz((S - mu) @ R).astype('f4')
+    mt = T.mean(0)
+    wt, Vt = np.linalg.eigh(np.cov((T - mt).T.astype('f8')))
+    Rt = Vt[:, ::-1][:, :D] * wt[::-1][:D] ** -.15
+    nX = len(X)
+    T2 = nz((T[:nX] - mt) @ Rt).astype('f4')
+    L2 = nz((np.concatenate([T[nX + ids]] + [z['WT'] for z in Z]) - mt) @ Rt).astype('f4')
+    M2 = M2.astype('f4')
+
+    def avis(q):
+        m, s = q
+        return (np.maximum(nz(m[:, 0]) @ M2.T, nz(m[:, 1]) @ M2.T).astype('f4'),
+                (nz((s - mu) @ R).astype('f4') @ S2.T), (nz((s - mu) @ Rt).astype('f4') @ L2.T))
+    A3 = {k: avis(q) for k, q in Q.items()}
+
+    def note(f, sel=None):
+        """Bon jeu et bonne plateforme : en premier, dans les 5 ; et bon titre dans les 5."""
+        J = range(len(y)) if sel is None else np.where(sel)[0]
+        r = []
+        for j in J:
+            top = np.argpartition(-f[j], 25)[:25]
+            c = {}
+            for x in top[np.argsort(-f[j][top])]:
+                c.setdefault(cle[x], x)
+            c = list(c.values())[:5]
+            b = [tit[x] == tit[y[j]] and I[E[j]]['p'] in plats[x] for x in c]
+            r.append((b[0], any(b), any(tit[x] == tit[y[j]] for x in c)))
+        return np.array(r)
+    regle = {}
+    for sorte, K in (('boite', ('normale', 'difficile')), ('cartouche', ('cartouche',))):
+        meilleur = None
+        for a in (0, .25, .5, .7):
+            for lam in (0, .1, .2, .35, .5, .8):
+                n = [note(a * A3[k][0] + (1 - a) * A3[k][1] + lam * A3[k][2], cart if sorte == 'cartouche' else None).mean(0) for k in K]
+                n = np.mean(n, 0)
+                dit(f'{sorte:9} mobile {a} titre {lam} : {n[0]:.0%} {n[1]:.0%} | titre {n[2]:.0%}')
+                t = n[0] + n[1]
+                if not meilleur or t > meilleur[0]:
+                    meilleur = (t, a, lam)
+        regle[sorte] = meilleur[1:]
+        dit('CHOIX', sorte, meilleur)
+
+    def finale(k):
+        a, lam = regle['cartouche' if k == 'cartouche' else 'boite']
+        return (a * A3[k][0] + (1 - a) * A3[k][1] + lam * A3[k][2]) / (1 + lam)
+    for k in Q:
+        f = finale(k)
+        for g, _ in GEN_L:
+            sel = (gen == g) & (cart if k == 'cartouche' else True)
+            if sel.sum() >= 8:
+                n = note(f, sel).mean(0)
+                dit(f'GENERATION {g:16} {k:9} ({sel.sum():3}) : premier {n[0]:.0%}, dans les 5 {n[1]:.0%}, bon titre dans les 5 {n[2]:.0%}')
+        n = note(f)
+        for p in P:
+            sel = np.array([I[e]['p'] == p for e in E]) & (cart if k == 'cartouche' else True)
+            if sel.sum() >= 5 and n[sel, 1].mean() < .85:
+                dit(f'   faible : {p} {k} ({sel.sum()}) {n[sel, 1].mean():.0%} | titre {n[sel, 2].mean():.0%}')
+    faux, juste, haut = [], [], []
+    for k in ('normale', 'difficile'):
+        f = finale(k)
         for j in range(len(y)):
-            g = tit == tit[y[j]]
-            bon.append(f[j][g].max())
-            faux.append(f[j][~g].max())
-    # « Tres probable » : au moins 95 % de titres justes a partir de cette ressemblance,
-    # et au-dessus de ce qu'obtiennent 80 % des jeux absents de la base.
-    juste, haut = [], []
-    for k, (m, s, r) in Q.items():
-        f = a * np.maximum(nz(m[:, 0]) @ M2.T, nz(m[:, 1]) @ M2.T) + (1 - a) * nz(((r if v else s) - mu) @ R) @ S2.T
+            faux.append(f[j][tit != tit[y[j]]].max())
         j = f.argmax(1)
         haut += f.max(1).tolist()
         juste += (tit[j] == tit[y]).tolist()
-    haut, juste = np.array(haut), np.array(juste)
-    dit('titre juste en premier', f'{juste.mean():.0%}', '| absents, quantiles 50 80 90 95 :', np.quantile(faux, [.5, .8, .9, .95]).round(2))
-    # Les erreurs restantes sont surtout la meme jaquette sous un autre nom de region : l'appli
-    # les traite en refusant « tres probable » quand un autre titre est presque aussi proche.
-    for t in np.arange(.4, .8, .05):
-        dit(f'   ressemblance >= {t:.2f} : {np.mean(haut >= t):.0%} des photos, titre juste {juste[haut >= t].mean():.0%}, absents acceptes {np.mean(np.array(faux) >= t):.0%}')
+    haut, juste, faux = np.array(haut), np.array(juste), np.array(faux)
     sur = float(np.quantile(faux, .8))
     peut = float(min(np.quantile(faux, .5), sur - .05))
-    dit(f'seuils sur {sur:.2f} ({np.mean(haut >= sur):.0%} des photos, juste {juste[haut >= sur].mean():.0%}) peut {peut:.2f} ({np.mean(np.array(bon) >= peut):.0%})')
+    dit(f'seuils sur {sur:.2f} ({np.mean(haut >= sur):.0%} des photos, juste {juste[haut >= sur].mean():.0%}) peut {peut:.2f}')
+    titres = np.mean([[tit[y[j]] in list(dict.fromkeys(tit[np.argsort(-t[j])[:25]]))[:5] for j in range(len(y))] for t in (A3['normale'][2],)])
+    dit(f'titre lu seul : {titres:.0%} dans les 5')
 
     # Epreuve honnete des images Wikipedia : photo d'une jaquette libretro, cherchee parmi elles seules.
     tw = tit[nL:]
-    dans = np.array([t in set(tw) for t in tit[y]])
-    for k, (m, s, r) in Q.items():
-        f = a * np.maximum(nz(m[:, 0]) @ M2[nL:].T, nz(m[:, 1]) @ M2[nL:].T) + (1 - a) * nz((s - mu) @ R) @ S2[nL:].T
-        o = np.argsort(-f, 1)[:, :5]
-        z1 = np.mean([tw[o[j, 0]] == tit[y[j]] for j in np.where(dans)[0]])
-        z5 = np.mean([tit[y[j]] in tw[o[j]] for j in np.where(dans)[0]])
-        dit(f'Wikipedia seul {k[0]}/{k[1]} : premier {z1:.0%}, dans les 5 {z5:.0%} ({dans.sum()} jeux)')
+    stw = set(tw)
+    dans = np.array([t in stw for t in tit[y]])
+    f = finale('normale')[:, nL:]
+    o = np.argsort(-f, 1)[:, :5]
+    for g, _ in GEN_L:
+        J = np.where(dans & (gen == g))[0]
+        if len(J) > 5:
+            dit(f'Wikipedia seul {g:16} ({len(J)}) : premier {np.mean([tw[o[j, 0]] == tit[y[j]] for j in J]):.0%}, dans les 5 {np.mean([tit[y[j]] in tw[o[j]] for j in J]):.0%}')
 
     # Plateforme la plus vraisemblable d'apres la boite, quand l'image vaut pour plusieurs.
     noms = list(P)
@@ -522,7 +607,7 @@ def fusion():
     for i, x in zip(range(nL, len(tit)), wi):
         par_t[tit[i]] |= set(G[x]['P'])
     n = b = h = 0
-    for k, (m, s, r) in Q.items():
+    for s in (Q['normale'][1], Q['difficile'][1]):
         for j in range(len(y)):
             c, vrai = sorted(par_t[tit[y[j]]]), I[E[j]]['p']
             if len(c) > 1 and vrai in c:
@@ -572,36 +657,13 @@ def fusion():
             bz = (z, se)
     dit('CHOIX boites', bz)
 
-    # Lecture du titre : les jaquettes d'essai sont cherchees par leur seul titre.
-    mt = T.mean(0)
-    wt, Vt = np.linalg.eigh(np.cov((T - mt).T.astype('f8')))
-    wt, Vt = wt[::-1], Vt[:, ::-1]
-    nX = len(X)
-    ct = np.array([norme(x['t']) + '|' + x['p'] for x in X] + [norme(x['t']) + '|' + x['p'] for x in I])
-    tt = np.array([c.split('|')[0] for c in ct])
-    mt5 = None
-    for pw2 in (0, .15, .25):
-        Rt = Vt[:, :D] * wt[:D] ** -pw2
-        T2 = nz((T - mt) @ Rt)
-        l, tot = [], 0
-        for k, (m, s, r) in Q.items():
-            f = nz(((r if v else s) - mu) @ Rt) @ T2.T
-            top = np.argsort(-f, 1)[:, :25]
-            t5 = np.mean([tt[nX + E[j]] in list(dict.fromkeys(tt[top[j]]))[:5] for j in range(len(y))])
-            l.append(f'{k[0][:5]}/{k[1]} top5 {t5:.0%}')
-            tot += t5
-        dit(f'titre seul, pca {pw2} :', ' | '.join(l))
-        if not mt5 or tot > mt5[0]:
-            mt5 = (tot, pw2)
-    Rt = Vt[:, :D] * wt[:D] ** -mt5[1]
-    T2 = nz((T[:nX] - mt) @ Rt)
-
     def i8(A):
         q = np.abs(A).max() / 127
         return np.round(A / q).astype('i1')
     i8(M2).tofile('www/jm.bin')
     i8(S2).tofile('www/js.bin')
     i8(T2).tofile('www/jt.bin')
+    i8(L2).tofile('www/jl.bin')
     np.concatenate([mu, mu, R.T.ravel(), Rt.T.ravel()]).astype('<f4').tofile('www/jp.bin')
     deps = [p[0] for p in P.values()]
 
@@ -610,24 +672,31 @@ def fusion():
         r = [x['t'], i, x.get('r', ''), x.get('a', ''), x.get('ed', ''), x.get('dev', ''), x.get('g', '')]
         f = x.get('f')
         return r + ([f] if f else [])
-    json.dump(dict(plats=noms, depots=deps, dim=D, mobile=a, redresse=v, sur=round(sur, 3), peut=round(peut, 3), titres=round(mt5[0] / 4, 2),
+    json.dump(dict(plats=noms, depots=deps, dim=D, boite=regle['boite'], cartouche=regle['cartouche'], sur=round(sur, 3), peut=round(peut, 3), titres=round(float(titres), 2),
                    zone=bz[1], pv=np.round(PV, 4).tolist(),
                    jeux=[rang(I[i]) for i in ids] + [rang(G[i]) for i in wi], textes=[rang(x) for x in X]),
               open('www/games.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    for f in ('jm.bin', 'js.bin', 'jt.bin', 'jp.bin', 'games.json'):
+    for f in ('jm.bin', 'js.bin', 'jt.bin', 'jl.bin', 'jp.bin', 'games.json'):
         dit(f, os.path.getsize('www/' + f) // 1000, 'Ko')
     cv = [i for i in ids if norme(I[i]['t']) == 'conflictvietnam']
     dit('Conflict Vietnam :', [(I[i]['p'], I[i]['r'], I[i].get('ed'), I[i].get('a')) for i in cv])
     # Photos simulees pour l'essai de l'interface.
     os.makedirs('base/interface', exist_ok=True)
     L = []
+    retro = []
+    for g, _ in GEN_L[:5]:
+        retro += [e for e in E if GEN[I[e]['p']] == g][:4]
     recents = [i for i in wi if set(G[i]['P']) <= {'Nintendo Switch', 'PlayStation 5', 'PlayStation 4', 'Xbox One', 'Xbox Series'}][:4]
-    for i, x in [(i, I[i]) for i in cv[:3] + E[:12]] + [(1000000 + i, dict(G[i], p=G[i]['P'][0])) for i in recents]:
+    for i, x in [(i, I[i]) for i in cv[:3] + retro] + [(1000000 + i, dict(G[i], p=G[i]['P'][0])) for i in recents]:
         im = telecharge(x)
         if im is not None:
             p, _ = scene(im, 0)
             cv2.imwrite(f'base/interface/{i}.jpg', p)
             L.append([f'base/interface/{i}.jpg', x['t'], x.get('P') or [x['p']]])
+    for e in [e for e in E if I[e]['p'] in CARTOUCHE][:6]:
+        p, _ = scene(cartouche(cv2.imread(f'{B}/essai/{e}.jpg'), I[e]['p']), 0)
+        cv2.imwrite(f'base/interface/c{e}.jpg', p)
+        L.append([f'base/interface/c{e}.jpg', I[e]['t'], [I[e]['p']]])
     json.dump(L, open('base/interface/liste.json', 'w'))
     L = []
     for n, (im, k, _, _) in enumerate(LM[:4]):
@@ -636,7 +705,13 @@ def fusion():
     json.dump(L, open('base/interface/boites.json', 'w'))
     # Boites photographiees (simulees) : apprennent au modele du materiel ce qu'est une boite de jeu.
     os.makedirs('base/boites', exist_ok=True)
-    for n, i in enumerate(E[12:332]):
+    for n, i in enumerate([e for e in E if I[e]['p'] in CARTOUCHE][6:126]):
+        p, q = scene(cartouche(cv2.imread(f'{B}/essai/{i}.jpg'), I[i]['p']), n % 2)
+        a, b = np.maximum(q.min(0) - 15, 0).astype(int), (q.max(0) + 15).astype(int)
+        im = p[a[1]:b[1], a[0]:b[0]]
+        k = 450 / max(im.shape[:2])
+        cv2.imwrite(f'base/boites/cartouche-{n}.jpg', cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA))
+    for n, i in enumerate([e for e in E if e not in retro][:320]):
         p, q = scene(cv2.imread(f'{B}/essai/{i}.jpg'), n % 2)
         a, b = q.min(0), q.max(0)
         d = (b - a) * np.random.uniform(-.03, .15, 2)

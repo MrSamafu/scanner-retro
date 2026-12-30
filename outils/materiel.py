@@ -262,7 +262,8 @@ for i, c in enumerate(C):
                 P.append((i, p, f))
                 vus.setdefault(p['u'], set()).add(i)
 boite = next(i for i, c in enumerate(C) if c['nom'] == 'Boîte de jeu')
-P += [(boite, dict(t=os.path.basename(f), u=''), f) for f in sorted(glob.glob(os.path.join(ICI, '..', 'base', 'boites', '*.jpg')))]
+nue = next(i for i, c in enumerate(C) if c['nom'] == 'Cartouche de jeu')
+P += [(nue if 'cartouche' in f else boite, dict(t=os.path.basename(f), u=''), f) for f in sorted(glob.glob(os.path.join(ICI, '..', 'base', 'boites', '*.jpg')))]
 Y = np.array([x[0] for x in P])
 dit('nouvelles recherches', dict(etats))
 dit(len(P), 'photos Wikimedia,', len(set(Y)), 'objets avec photo, codes', dict(codes))
@@ -473,6 +474,25 @@ for iou in (.2, .4):
         if choix_z is None or f > choix_z[0]:
             choix_z = (f, se, iou)
 dit('CHOIX zones', choix_z)
+
+# Par generation, de la plus ancienne a la plus recente.
+def annee(i):
+    a = C[i]['an'] or next((c['an'] for c in C if c['nom'] == C[i]['plat']), '')
+    return int(a) if a.isdigit() else 0
+
+
+SV = (VE - mi) @ W.T
+od = np.argsort(-SV, 1)
+for a, z in ((1970, 1983), (1984, 1987), (1988, 1993), (1994, 1997), (1998, 2004), (2005, 2012), (2013, 2030)):
+    k = np.array([types[i] in 'CA' and a <= annee(i) <= z for i in Y[essai]])
+    if k.any():
+        ye = Y[essai][k]
+        dit(f'GENERATION {a}-{z} ({k.sum()}) : premier {ok[k].mean():.0%}, dans les 5 {np.mean([y in x[:5] for y, x in zip(ye, o[k])]):.0%}'
+            f' | photos degradees {np.mean(od[k, 0] == ye):.0%}, {np.mean([y in x[:5] for y, x in zip(ye, od[k])]):.0%}')
+        c5 = collections.defaultdict(list)
+        for y_, x in zip(ye, o[k]):
+            c5[y_].append(y_ in x[:5])
+        dit('   a renforcer :', ', '.join(f'{noms[i]} {np.mean(v):.0%} ({int((Y == i).sum())} photos)' for i, v in sorted(c5.items(), key=lambda t: np.mean(t[1])) if np.mean(v) < .8))
 
 # Couleur : description de l'objet dans chaque couleur, comparee a la moyenne des couleurs.
 gen = {'C': 'video game console', 'A': 'game controller'}

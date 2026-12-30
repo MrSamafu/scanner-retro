@@ -3,7 +3,7 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const DIM = 512, SUR = 0.45, PEUT = 0.28;
 let mat = null, matW = null, matS = null, filtre = 'T', analyse = null, reglage = false;
-let session, games, JM, JS, JT, JP, JN, perso = [], stream = null, fmt = 0.75;
+let session, games, JM, JS, JT, JL, JP, JN, perso = [], stream = null, fmt = 0.75;
 let img = null, quad = null, disp = null, drag = -1, vignette = '', hits = [];
 
 /* ---------- Navigation ---------- */
@@ -36,11 +36,11 @@ const op = async (mode, f) => {
   try {
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href;
     const buf = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.arrayBuffer(); });
-    const [m, g, a, b, c, d] = await Promise.all([buf('model.onnx'), fetch('games.json').then(r => r.json()), buf('jm.bin'), buf('js.bin'), buf('jt.bin'), buf('jp.bin')]);
+    const [m, g, a, b, c, d, e] = await Promise.all([buf('model.onnx'), fetch('games.json').then(r => r.json()), buf('jm.bin'), buf('js.bin'), buf('jt.bin'), buf('jp.bin'), buf('jl.bin')]);
     session = await ort.InferenceSession.create(m, { executionProviders: ['wasm'] });
-    games = g; JM = new Int8Array(a); JS = new Int8Array(b); JT = new Int8Array(c); JP = new Float32Array(d);
+    games = g; JM = new Int8Array(a); JS = new Int8Array(b); JT = new Int8Array(c); JP = new Float32Array(d); JL = new Int8Array(e);
     // Longueur de chaque empreinte, pour comparer des angles.
-    JN = [JM, JS, JT].map(M => { const D = g.dim, n = new Float32Array(M.length / D); for (let i = 0; i < n.length; i++) { let s = 0; for (let k = i * D, e = k + D; k < e; k++) s += M[k] * M[k]; n[i] = Math.sqrt(s) || 1; } return n; });
+    JN = [JM, JS, JT, JL].map(M => { const D = g.dim, n = new Float32Array(M.length / D); for (let i = 0; i < n.length; i++) { let s = 0; for (let k = i * D, e = k + D; k < e; k++) s += M[k] * M[k]; n[i] = Math.sqrt(s) || 1; } return n; });
     perso = await op('readonly', s => s.getAll()).catch(() => []);
     const [mm, mw, mj] = await Promise.all([buf('materiel.onnx'), buf('materiel.bin'), fetch('materiel.json').then(r => r.json())]);
     matS = await ort.InferenceSession.create(mm, { executionProviders: ['wasm'] }); matW = new Int8Array(mw); mat = mj;
@@ -173,12 +173,13 @@ function classe(i, v) {
   const N = v.length; ordre.set(i, P.map(p => { let s = 0; const w = games.pv[p]; for (let k = 0; k < N; k++) s += (v[k] - JP[k]) * w[k]; return [s, p]; }).sort((a, b) => b[0] - a[0]).map(x => x[1]));
 }
 const cleT = t => t.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '');
-async function jaquettes(q, sv) {
+async function jaquettes(q, sv, seule) {
   const V = [1, .93], T = 3 * 224 * 224, a = new Float32Array(T * V.length), D = games.dim, n = games.jeux.length;
   V.forEach((k, i) => redresse(serre(q, k), a, i * T)); // second cadrage plus serre : tolere un cadre un peu large
   const v = (await session.run({ x: new ort.Tensor('float32', a, [V.length, 3, 224, 224]) })).v.data;
-  const m1 = uni(v.slice(0, D)), m2 = uni(v.slice(DIM, DIM + D)), p = projette(sv, 0), f = games.mobile, l = [];
-  for (let i = 0; i < n; i++) l.push([f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i], i]);
+  const m1 = uni(v.slice(0, D)), m2 = uni(v.slice(DIM, DIM + D)), p = projette(sv, 0), pt = projette(sv, 1), [f, lam] = seule ? games.cartouche : games.boite, l = [];
+  // Trois avis : la jaquette vue par deux modeles, et le titre lu.
+  for (let i = 0; i < n; i++) l.push([(f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i] + lam * scal(pt, 0, JL, i * D, D) / JN[3][i]) / (1 + lam), i]);
   l.sort((x, y) => y[0] - x[0]);
   const vu = new Set(), g = [];
   for (const h of l) {
@@ -188,7 +189,7 @@ async function jaquettes(q, sv) {
     P.forEach(x => vu.add(c + '|' + x)); classe(h[1], sv); g.push(h); if (g.length === 8) break;
   }
   // Titres lus sur la boite, pour les jeux dont on n'a pas la jaquette.
-  const pt = projette(sv, 1), t = [];
+  const t = [];
   for (let i = 0; i < games.textes.length; i++) t.push([scal(pt, 0, JT, i * D, D) / JN[2][i], i]);
   t.sort((x, y) => y[0] - x[0]);
   return { v: Array.from(v.slice(0, DIM)), l: g, t: t.slice(0, 4) };
@@ -225,9 +226,11 @@ async function materiel(q) {
   return { v: Array.from(v), p: e.map(x => x / z) };
 }
 const centre = v => { const r = v.map((x, i) => x - mat.mi[i]), n = Math.hypot(...r); return r.map(x => x / n); };
+// Cartouche ou disque sans boite ?
+const seul = p => { let n = 0, b = 0; mat.objets.forEach((o, i) => { if (o[0] === 'J') o[1].startsWith('Boîte') ? b += p[i] : n += p[i]; }); return n > b; };
 const famille = o => o[3] || o[1];
 async function identifie(q) {
-  const m = await materiel(q), sv = games.redresse ? await lecture(droit(q)) : m.v, j = await jaquettes(q, sv), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
+  const m = await materiel(q), sv = games.redresse ? await lecture(droit(q)) : m.v, nu = seul(m.p), j = await jaquettes(q, sv, nu), T = { J: 0, C: 0, A: 0, X: 0 }, cv = centre(m.v);
   mat.objets.forEach((o, i) => T[o[0]] += m.p[i]);
   const O = mat.objets, h = O.map((o, i) => ({ g: o[0], p: m.p[i], x: { mat: i } })).filter(r => 'CA'.includes(r.g)).sort((a, b) => b.p - a.p);
   for (const r of h.slice(0, 40)) {
@@ -245,7 +248,7 @@ async function identifie(q) {
   const moi = perso.map(p => ({ g: p.type === 'Jeu' ? 'J' : p.type === 'Console' ? 'C' : 'A', x: p, s: Math.max(scal(j.v, 0, p.v, 0, DIM), p.c?.length === m.v.length ? scal(cv, 0, centre(p.c), 0, m.v.length) - .25 : -1) })).filter(r => r.s >= PEUT).sort((a, b) => b.s - a.s);
   moi.forEach(r => r.n = r.s >= SUR ? 2 : 1);
   const txt = j.t.map(([s, i]) => ({ g: 'J', s, x: { txt: i }, n: 0, t: 1 }));
-  return { v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A || (G[0].s >= games.sur && !doute) };
+  return { nu, v: j.v, c: m.v, T, h, G, moi, txt, jeu: G[0].n === 2 || T.J > T.C + T.A || (G[0].s >= games.sur && !doute) };
 }
 // Parcourt la photo par zones pour reperer les autres objets. Les resultats principaux sont deja affiches.
 let tour = 0;
@@ -325,7 +328,7 @@ function choix() {
 function liste() {
   hits = choix(); const n = hits.length ? hits[0].n : 0, rien = analyse.T.X > .5 && !analyse.moi.length && analyse.G[0].n < 2 && filtre === 'T';
   $('liste').innerHTML = `<h1>${rien ? 'Objet non reconnu' : ['Pas sûr du tout', 'À confirmer', 'Trouvé'][n]}</h1>
-  ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera meilleur.</p>' : ''}
+  ${rien ? '<p class="note">Je ne vois pas d’objet de jeu vidéo sur cette photo. Rapproche-toi, ou choisis un type.</p>' : analyse.jeu && analyse.nu && n < 2 ? '<p class="note">Pour une cartouche, cadre l’étiquette de près, bien nette et sans reflet.</p>' : analyse.jeu && n < 2 ? '<p class="note">Si c’est une boîte, ajuste les coins : le résultat sera meilleur.</p>' : ''}
   <div class="tabs" role="group" aria-label="Type d’objet">${[['T', 'Tout'], ['J', 'Jeux'], ['C', 'Consoles'], ['A', 'Accessoires']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === filtre}">${t}</button>`).join('')}</div>` +
     hits.map((r, i) => { const o = info(r.x); return `<button class="res" data-i="${i}"><i>${i + 1}</i><span><b>${esc(o.nom)}</b><small>${esc([o.type, o.plat, region(o.region)].filter(Boolean).join(', '))}</small></span><small>${avis(r)}</small></button>`; }).join('') + '<div id="autres" class="v" style="min-height:0;padding:0"></div>' +
     `<div class="r"><button data-c>Ajuster le cadre</button><button data-n>Ajouter l’objet</button></div><button class="go" data-v>Nouvelle photo</button>`;

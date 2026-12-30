@@ -12,7 +12,7 @@ permissions:
   contents: write
   actions: write
 env:
-  REPRISE: ${{ github.event_name == 'push' && '52624054773' || inputs.reprise }}
+  REPRISE: ${{ github.event_name == 'push' && '52638364916' || inputs.reprise }}
 concurrency:
   group: base
   cancel-in-progress: true
@@ -29,10 +29,14 @@ jobs:
         with: { name: liste, path: vieux, run-id: '${{ env.REPRISE }}', github-token: '${{ github.token }}' }
       - run: |
           mkdir -p ancien
-          [ ! -d vieux ] || mv vieux/base/jaquettes.json ancien/
+          for f in jaquettes wiki fiches; do [ ! -f vieux/base/$f.json ] || mv vieux/base/$f.json ancien/; done
           pip install -q numpy && python outils/base.py liste
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: |
+          cp -r rapport /tmp/r && cd /tmp/r && git init -q -b resultats-liste && git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Liste $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" resultats-liste
       - uses: actions/upload-artifact@v4
         with: { name: liste, path: "base\nrapport" }
   calcul:
@@ -79,7 +83,7 @@ jobs:
         run: |
           pip install -q numpy pillow opencv-python-headless onnxruntime transformers huggingface_hub sentencepiece
           python outils/base.py fusion 2> >(tail -30 | tee rapport/base-erreur.txt >&2)
-          tar czf base-jeux.tgz www/jm.bin www/js.bin www/jt.bin www/jp.bin www/games.json base/interface base/boites
+          tar czf base-jeux.tgz www/jm.bin www/js.bin www/jt.bin www/jl.bin www/jp.bin www/games.json base/interface base/boites
           gh release view base > /dev/null 2>&1 || gh release create base --prerelease --title "Base des jeux" --notes "Empreintes utilisées pour fabriquer l'APK. Ce n'est pas l'appli."
           gh release upload base base-jeux.tgz --clobber
       - name: Rapport
