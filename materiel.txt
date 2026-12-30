@@ -1,0 +1,157 @@
+240 entrees : {'C': 110, 'A': 105, 'J': 3, 'X': 22}
+nouvelles recherches {'objets interroges': 11, 'recherche occupee': 6}
+4288 photos Wikimedia, 229 objets avec photo, codes {}
+sans photo : PlayStation 3 Ultra Slim, PlayStation 4 Slim, PlayStation 5 Slim, Mega Drive Mini, Manette Xbox Elite, Joystick PC / simulation de vol, Pédalier de volant, Casque-micro gaming, Buzzers Buzz!, Station de recharge manettes, Bloc d'alimentation console
+328 photos ecartees de l'apprentissage
+photos 0.50 sans ajustement : top1 56% top5 79%
+   ajuste 1e-06 sans variantes : photos 81% 91% | degradees 70% 86%
+   ajuste 1e-06 avec variantes : photos 80% 92% | degradees 75% 89%
+CHOIX 0.5 1e-06 1 essai sur 1360 photos
+probabilite >= 0.3 : 92% des photos, juste 85%
+probabilite >= 0.5 : 81% des photos, juste 91%
+probabilite >= 0.7 : 70% des photos, juste 96%
+type C 676 photos, bon type 89%, bon objet 76%, dans les 5 88%
+type A 229 photos, bon type 91%, bon objet 83%, dans les 5 94%
+type J 162 photos, bon type 95%, bon objet 88%, dans les 5 98%
+type X 293 photos, bon type 96%, bon objet 84%, dans les 5 94%
+   Manette Xbox One -> ['Manette Xbox One', 'Manette Xbox Series', 'Manette Switch Pro', 'Manette Xbox 360', 'Manette Xbox Controller S']
+   Manette Xbox One -> ['Manette Xbox One', 'Manette Xbox Series', 'Manette 8BitDo', 'Steam Controller', 'Manette Xbox 360']
+   Manette Xbox One -> ['Manette Xbox One', 'Xbox One', 'Xbox 360 E', 'Manette Xbox Controller S', 'Xbox']
+   Manette Xbox One -> ['Manette Xbox One', 'Manette Xbox Series', 'Manette Xbox 360', 'Manette Xbox Controller S', 'Xbox One']
+   Manette Xbox One -> ['Manette Xbox One', 'Manette Xbox Series', 'DualSense Edge', 'Xbox One', 'Télécommande']
+   Manette Xbox One -> ['Manette Xbox Series', 'Manette Xbox One', 'Manette Switch Pro', 'Joy-Con', 'DualShock 4']
+   Manette Xbox One -> ['Manette Xbox One', 'Manette Xbox Series', 'Manette Xbox 360', 'Manette 8BitDo', 'Xbox One S']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Manette Xbox One', 'Manette Xbox 360', 'Steam Controller', 'Manette Switch Pro']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Joy-Con', 'Manette Switch Pro', 'Manette 8BitDo', 'Steam Controller']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Manette Xbox One', 'Steam Controller', 'Joy-Con', 'Manette 8BitDo']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Xbox', 'Manette Switch Pro', 'Joy-Con', 'Xbox One']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Manette Xbox One', 'Dreamcast', 'Xbox 360', 'Famicom']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Manette Xbox 360', 'Manette 8BitDo', 'Manette Switch Pro', 'Manette Xbox One']
+   Manette Xbox Series -> ['Manette Xbox Series', 'Xbox Series S', 'Xbox Series X', 'Xbox One S', 'Xbox Adaptive Controller']
+   GameCube -> ['GameCube 0.95', 'Manette GameCube 0.01', 'Super Nintendo (modèle américain) 0.01', 'Game Boy Player 0.01']
+   GameCube -> ['GameCube 0.97', 'Manette GameCube 0.02', 'Nintendo 64 0.00', 'Saturn 0.00']
+   GameCube -> ['Manette GameCube 0.86', 'Manette Nintendo 64 0.11', 'Manette 8BitDo 0.01', 'WaveBird 0.00']
+   GameCube -> ['DVD 0.78', 'Wii 0.07', 'Game Boy Advance SP 0.02', 'PlayStation 4 Pro 0.02']
+   GameCube -> ['GameCube 0.90', 'Commodore 64 0.01', 'Figurine Skylanders 0.01', 'Outil 0.01']
+   GameCube -> ['GameCube 0.99', 'Game Boy Player 0.01', 'PC-FX 0.00', 'Saturn 0.00']
+   GameCube -> ['GameCube 0.99', 'Game Boy Player 0.00', 'Super Nintendo (modèle américain) 0.00', 'PC-FX 0.00']
+   GameCube -> ['GameCube 0.97', 'Game Boy Player 0.01', 'Super Nintendo (modèle américain) 0.00', 'Famicom Disk System 0.00']
+   GameCube -> ['GameCube 0.99', 'Dreamcast 0.00', 'Game Boy Player 0.00', 'Nintendo 64 0.00']
+   GameCube -> ['GameCube 0.84', 'Wiimote 0.02', 'Nunchuk Wii 0.02', 'Zapper NES 0.01']
+   GameCube -> ['GameCube 0.99', 'Game Boy Player 0.01', 'NES Classic Mini 0.00', 'Amiga CD32 0.00']
+photos par objet : {'Boîte de jeu': 320, 'Cartouche de jeu': 146, 'Magnavox Odyssey': 45, 'Coleco Telstar': 45, 'Atari 2600': 45, 'NES': 45, 'PC Engine': 45, 'Mega Drive': 45, 'Nintendo 64': 45, 'Dreamcast': 45, 'PlayStation 2': 45, 'Xbox 360': 45, 'PlayStation 3': 45, 'PlayStation 4': 45, 'Nintendo Switch': 45, 'Nintendo Switch 2': 45, 'Commodore 64': 45, 'ZX Spectrum': 45, 'Casque VR': 45, 'Télécommande': 45, 'Ordinateur portable': 45, 'Livre': 45, 'DVD': 45, 'Tasse': 45, 'Personne': 45, 'Main': 45, 'Animal': 45, 'Pièce': 45, 'Mur': 45, 'Vêtement': 45, 'Nourriture': 45, 'Voiture': 45, 'Outil': 45, 'Appareil photo': 45, 'Papier': 45, 'Jouet': 45, 'Joy-Con': 42, 'ColecoVision': 39, 'Saturn': 38, 'Wii': 38, 'PSP': 38, 'Famicom': 37, 'Vectrex': 36, 'Nintendo Switch OLED': 36, 'Game Boy': 36, 'Mattel Intellivision': 35, 'Super Nintendo (modèle américain)': 35, 'PlayStation Move': 35, 'Kinect (Xbox 360)': 35, 'GameCube': 34, 'Téléphone': 34, 'TurboGrafx-16': 33, 'Virtual Boy': 33, 'Clavier': 33, 'Atari Jaguar': 31, 'Xbox': 31, 'Atari 7800': 28, 'Nintendo DS Lite': 28, 'PS Vita': 28, 'Amiga CD32': 27, 'Famicom Disk System': 27, 'Amiga 500': 25, 'Game Boy Color': 25, 'Atari Lynx': 25, 'Disque de jeu': 25, 'Super Nintendo': 24, 'Manette Nintendo 64': 24, 'Ordinateur MSX': 23, 'Wiimote': 23, 'Manette Xbox One': 23, 'Manette Xbox Series': 23, 'Nintendo DS': 22, 'Table': 22, 'PC-FX': 21, 'PlayStation': 21, 'Xbox 360 S': 21, 'Xbox One': 21, 'Fairchild Channel F': 20, 'Sega SG-1000': 20, 'Neo Geo CD': 20, 'Manette Xbox 360': 20, 'GamePad Wii U': 20, 'Manette 8BitDo': 20, 'Master System': 19, 'Mega Drive II': 19, 'PS one': 19, 'Game Boy Advance': 19, 'Amstrad CPC 464': 18, 'Game Boy Advance SP': 18, 'Neo Geo Pocket': 18, 'Manette Super Nintendo': 18, 'SIXAXIS / DualShock 3': 18, 'Flipper': 18, 'Mega Drive 32X': 17, 'Nunchuk Wii': 17, 'Figurine Skylanders': 17, 'PlayStation 5': 16, 'Game Boy Pocket': 16, 'Game Gear': 16, 'Souris': 16, 'Télévision': 14, 'Manette Jaguar': 13, 'Game Genie': 13, 'Atari 5200': 12, 'Ouya': 12, 'DualShock': 12, 'Wii Balance Board': 12, 'PlayStation 4 Pro': 11, 'Nintendo Switch Lite': 11, 'WonderSwan': 11, 'Steam Controller': 11, 'PlayStation VR': 11, 'Xbox Series X': 10, 'Game Boy Micro': 10, 'Manette Dreamcast': 10, 'Manette GameCube': 10, 'Wii U': 9, 'Xbox One X': 9, 'Thomson MO5': 9, 'TurboExpress / PC Engine GT': 9, 'Nintendo 3DS': 9, 'Manette Neo Geo AES (stick)': 9, 'Manette Wii U Pro': 9, 'Manette Switch Pro': 9, 'R.O.B.': 9, 'VMU Dreamcast': 9, 'Philips Videopac G7000': 8, 'Philips CD-i': 8, 'Xbox One S': 8, 'Nintendo 2DS': 8, 'Playdate': 8, 'Manette PC Engine': 8, 'DualShock 4': 8, 'Volant': 8, 'Neo Geo AES': 7, 'Apple Bandai Pippin': 7, 'Xbox 360 E': 7, 'Amstrad CPC 6128': 7, 'N-Gage': 7, 'DualShock 2': 7, 'Manette Xbox Controller S': 7, 'Manette PC (générique)': 7, 'Power Glove': 7, 'Carte mémoire PlayStation 2': 7, 'Sega Nomad': 6, 'PSP Go': 6, 'Manette PlayStation (sans sticks)': 6, 'GunCon / G-Con 45': 6, 'Carte mémoire PlayStation': 6, 'Câble Link Game Boy': 6, 'EyeToy': 6, 'Guitare Guitar Hero': 6, 'PlayStation 2 Slim': 5, 'PlayStation Classic': 5, 'Nintendo DSi': 5, 'Nintendo 3DS XL': 5, 'New Nintendo 2DS XL': 5, 'Steam Deck': 5, 'Manette NES': 5, 'Manette Famicom': 5, 'Manette Master System': 5, 'Manette Saturn': 5, 'Super Scope': 5, 'PocketStation': 5, 'Transfer Pak': 5, 'Super Game Boy': 5, 'Action Replay': 5, 'PlayStation Eye': 5, 'SuperGrafx': 4, 'NES Classic Mini': 4, 'Evercade': 4, 'Manette ColecoVision': 4, 'Manette Mega Drive 3 boutons': 4, 'Manette classique Wii': 4, 'Xbox Adaptive Controller': 4, 'Multitap': 4, 'Lecteur de cassettes Commodore Datassette': 4, 'Master System II': 3, 'Super Nintendo Classic Mini': 3, 'Atari ST': 3, 'Manette 3DO': 3, 'DualSense': 3, 'Joystick Competition Pro': 3, 'Zapper NES': 3, 'Game Boy Camera': 3, 'Maracas Samba de Amigo': 3, 'Disque dur Xbox 360': 3, '3DO': 2, 'Game & Watch': 2, 'Joystick Atari 2600': 2, 'Manette Intellivision': 2, 'WaveBird': 2, 'Expansion Pak': 2, 'Game Boy Printer': 2, 'PlayStation VR2': 2, 'Kinect (Xbox One)': 2, 'Batterie Rock Band': 2, 'Tapis de danse': 2, 'Bongos DK': 2, 'Wii MotionPlus': 2, 'Sensor Bar Wii': 2, "Borne d'arcade": 2, 'NES modèle 2 (Top Loader)': 1, 'Mega-CD': 1, 'PlayStation 3 Slim': 1, 'Wii Mini': 1, 'Xbox Series S': 1, 'PlayStation 5 Pro': 1, 'Pokémon mini': 1, 'PlayStation Portal': 1, 'Asus ROG Ally': 1, 'Paddle Atari 2600': 1, 'Manette NES Advantage': 1, 'Manette Mega Drive 6 boutons': 1, 'Manette Saturn 3D': 1, 'Manette Xbox « Duke »': 1, 'DualSense Edge': 1, 'Stick arcade': 1, 'Light Phaser': 1, 'Carte mémoire GameCube': 1, 'Rumble Pak': 1, 'Game Boy Player': 1, 'PlayStation Camera': 1, 'Canne à pêche Dreamcast': 1, 'Dock Switch': 1, 'Amiibo': 1, 'Câble audio-vidéo': 1, 'Câble péritel (SCART)': 1, 'Souris Super Nintendo': 1}
+Erreurs :
+   Magnavox Odyssey -> ['PS one', 'Magnavox Odyssey', 'NES'] | Magnavox-Odyssey-2-Console-03.jpg
+   Magnavox Odyssey -> ['Atari 7800', 'Game Genie', 'Xbox 360 S'] | Magnavox-Odyssey-2-intel-8048h (cropped).jpg
+   Magnavox Odyssey -> ['DVD', 'Magnavox Odyssey', 'Flipper'] | Magnavox-Odyssey-Overlays-Sizes.jpg
+   Magnavox Odyssey -> ['Philips Videopac G7000', 'Magnavox Odyssey', 'ColecoVision'] | Magnavox Odyssey2 with TheVoice attachment (RetroMadrid 2018
+   Magnavox Odyssey -> ['Nintendo Switch 2', 'Steam Controller', 'Action Replay'] | Magnavox Odyssey 3000 (4).jpg
+   Magnavox Odyssey -> ['Coleco Telstar', 'Télécommande', 'Volant'] | Magnavox Odyssey 300 (6).jpg
+   Fairchild Channel F -> ['Câble péritel (SCART)', 'Mega Drive II', 'Xbox 360 S'] | Fairchild Channel F. (1985) 01.jpg
+   Fairchild Channel F -> ['Philips CD-i', 'Atari 5200', 'Atari 7800'] | Fairchild Channel F. (1985) 04.jpg
+   Atari 2600 -> ['PlayStation 2', 'Wii', 'Atari 2600'] | Atari-2600-Jr-Console-05.jpg
+   Atari 2600 -> ['Commodore 64', 'Magnavox Odyssey', 'Famicom'] | Atari-2600-Six-Switch-Console-05.jpg
+   Atari 2600 -> ['Magnavox Odyssey', 'Commodore 64', 'ColecoVision'] | Atari 2600, Science Museum, London 2006-11-27.jpg
+   Atari 2600 -> ['Papier', 'Atari 2600', 'Ordinateur MSX'] | Atari 2600 Prototype.jpg
+   Mattel Intellivision -> ['Figurine Skylanders', 'Xbox One', 'Cartouche de jeu'] | Intellivision programmers sign exclusive posters for fans (5
+   ColecoVision -> ['Vectrex', 'ColecoVision', 'Master System'] | Colecovision (2788990269) (2).jpg
+   ColecoVision -> ['Coleco Telstar', 'ColecoVision', 'Fairchild Channel F'] | ColecoVision Expansion (1).jpg
+   ColecoVision -> ['Fairchild Channel F', 'ColecoVision', 'PlayStation 2'] | ColecoVision Tietokonemuseo 1.JPG
+   ColecoVision -> ['Atari 2600', 'GameCube', 'ColecoVision'] | ColecoVision Shield assembly.jpg
+   Atari 5200 -> ['Atari 7800', 'Atari 2600', 'Atari 5200'] | Atari 5200 - trojandan 14871272.jpg
+   Atari 5200 -> ['Manette Intellivision', 'Manette ColecoVision', 'ColecoVision'] | Atari 5200 (7973364982).jpg
+   Vectrex -> ['Cartouche de jeu', 'Vectrex', 'Action Replay'] | VectrexModule.JPG
+   Famicom -> ['Virtual Boy', 'Casque VR', 'Atari Jaguar'] | Famicom 3d system.jpg
+   Famicom -> ['Amstrad CPC 6128', 'Super Nintendo (modèle américain)', 'ZX Spectrum'] | Famicom processors (AV mod).jpg
+   Famicom -> ['Câble audio-vidéo', 'Câble Link Game Boy', 'PlayStation 2 Slim'] | Nintendo-Famicom-AV-Composite-Mono-Cord.jpg
+   NES -> ['Livre', 'Table', 'NES'] | NES-Bunker 184 4.jpg
+   NES -> ['Mur', 'Animal', 'Personne'] | NES-Kabelsäule N.jpg
+   NES -> ['Personne', 'Outil', 'Voiture'] | NES-bestuur 1907.jpg
+   NES -> ['Jouet', 'Mur', 'Personne'] | NES1870-71a.jpg
+   Atari 7800 -> ['Atari 2600', 'Ordinateur MSX', 'Xbox One'] | Atari 7800 (26347176470).jpg
+   Atari 7800 -> ['Xbox 360 S', 'PSP', 'Télécommande'] | Atari-7800-video-output.jpg
+   Master System -> ['Master System II', 'Master System', 'Manette Master System'] | Sega Master System II (1990) 1.jpg
+   PC Engine -> ['Câble Link Game Boy', 'Télécommande', 'Câble péritel (SCART)'] | PC Engine Super Grafx (1).jpg
+   PC Engine -> ['PC-FX', 'PC Engine', 'Commodore 64'] | NEC-PC-Engine-Duo-R-2.jpg
+   PC Engine -> ['Game Boy Pocket', 'TurboExpress / PC Engine GT', 'Game Boy Color'] | NEC PC Engine GT & Nintendo Game Boy 20190714a.jpg
+   TurboGrafx-16 -> ['Game Boy', 'Super Nintendo (modèle américain)', 'Cartouche de jeu'] | NEC-TurboGrafx-16-HSRM20256M (cropped).jpg
+   Mega Drive -> ['Mega Drive II', 'Mega-CD', 'Mega Drive'] | Sega Mega Drive 2 with Mega CD 2 20190714a.jpg
+   Mega Drive -> ['Mega Drive II', 'Mega Drive', 'Saturn'] | Sega Mega Drive original model.jpg
+   Mega Drive -> ['Manette Mega Drive 6 boutons', 'Manette Saturn', 'Manette Mega Drive 3 boutons'] | Sega Genesis (7973381854).jpg
+   Mega Drive II -> ['Mega-CD', 'Mega Drive', 'Mega Drive II'] | Mega Drive II (PAL) + Mega-CD II (PAL).jpg
+   Mega Drive II -> ['Animal', 'Main', 'Mur'] | Genesis 2.17.jpg
+   Mega Drive 32X -> ['Mega Drive II', 'Mega Drive', 'Mega Drive 32X'] | Mega Drive (PAL) + 32X (PAL).jpg
+   Mega Drive 32X -> ['Master System', 'Mega Drive II', 'Game Gear'] | Sega MegaDrive MegaCD 32X (26017594293).jpg
+   Super Nintendo -> ['Commodore 64', 'Fairchild Channel F', 'ColecoVision'] | Super Famicom Flash Writer (2954632668).jpg
+   Super Nintendo -> ['Livre', 'DVD', 'Boîte de jeu'] | Super Famicom Perfect Catalogue 20210103.jpg
+   Super Nintendo -> ['Clavier', 'NES', 'Disque dur Xbox 360'] | Nintendo-Super-Famicom-Console-FL (Reset Button).jpg
+   Super Nintendo -> ['Transfer Pak', 'Nintendo 64', 'Super Nintendo'] | Nintendo-Super-Famicom-Professor-SF-Front.jpg
+   Super Nintendo (modèle américain) -> ['Jouet', 'Animal', 'Voiture'] | SNES manifestation 31 janvier Reims 1506312.jpg
+   Super Nintendo (modèle américain) -> ['Famicom', 'Master System', 'Mega Drive II'] | SNES with small TV.png
+   Super Nintendo (modèle américain) -> ['Super Nintendo', 'Manette Super Nintendo', 'Super Nintendo (modèle américain)'] | Super NES European versio.jpg
+   Philips CD-i -> ['Commodore 64', 'Dreamcast', 'Philips CD-i'] | Philips CD-i 180 (1).jpg
+   Amiga CD32 -> ['GameCube', 'Amiga CD32', 'TurboGrafx-16'] | Amiga CD 32 (4).jpg
+   Amiga CD32 -> ['Boîte de jeu', 'DVD', 'Amiga CD32'] | Clockwiser puzzle game Amiga CD32 CD-ROM.png
+   Atari Jaguar -> ['Boîte de jeu', 'Atari Jaguar', 'Cartouche de jeu'] | The boxed Atari Jaguar.jpg
+   Atari Jaguar -> ['Manette Jaguar', 'Atari Jaguar', 'Manette PC Engine'] | Atari Jaguar Powerpad (1993) 02.jpg
+   PC-FX -> ['Amstrad CPC 6128', 'Super Nintendo (modèle américain)', 'Commodore 64'] | NEC-PC-FX-Daughterboard.jpg
+   Saturn -> ['Cartouche de jeu', 'Nintendo 64', 'Expansion Pak'] | Sega-Saturn-4MB.jpg
+   Saturn -> ['Cartouche de jeu', 'Game Genie', 'Super Game Boy'] | Sega-Saturn-GameShark.jpg
+   Saturn -> ['PlayStation', 'ZX Spectrum', 'PC Engine'] | Sega-Saturn-JP-Console-Mk1-05.jpg
+   Saturn -> ['Vectrex', 'Master System', 'Philips Videopac G7000'] | Sega Saturn (2788983487) (2).jpg
+   PlayStation -> ['GameCube', 'PlayStation', 'Nintendo Switch 2'] | PlayStation-Back (cropped).jpg
+   PlayStation -> ['Game Boy', 'Xbox 360 S', 'Super Nintendo (modèle américain)'] | Sony PlayStation 1 RAM 512 KB (cropped).jpg
+116 montages de 2 a 4 objets. Sans parcours, dans les 5 premiers : 46% des objets
+  seuil 0.4 recouvrement 0.2 : trouves 93%, justes 94%
+  seuil 0.5 recouvrement 0.2 : trouves 91%, justes 96%
+  seuil 0.6 recouvrement 0.2 : trouves 85%, justes 98%
+  seuil 0.7 recouvrement 0.2 : trouves 79%, justes 99%
+  seuil 0.8 recouvrement 0.2 : trouves 70%, justes 100%
+  seuil 0.4 recouvrement 0.4 : trouves 94%, justes 90%
+  seuil 0.5 recouvrement 0.4 : trouves 92%, justes 93%
+  seuil 0.6 recouvrement 0.4 : trouves 87%, justes 96%
+  seuil 0.7 recouvrement 0.4 : trouves 79%, justes 98%
+  seuil 0.8 recouvrement 0.4 : trouves 70%, justes 99%
+CHOIX zones (0.9522405660377358, 0.5, 0.2)
+GENERATION 1970-1983 (151) : premier 78%, dans les 5 93% | photos degradees 77%, 88%
+   a renforcer : Atari 5200 75% (12 photos)
+GENERATION 1984-1987 (82) : premier 78%, dans les 5 90% | photos degradees 70%, 89%
+   a renforcer : Amstrad CPC 6128 50% (7 photos)
+GENERATION 1988-1993 (128) : premier 80%, dans les 5 91% | photos degradees 77%, 89%
+   a renforcer : Super Nintendo 62% (24 photos), Game Boy 75% (36 photos)
+GENERATION 1994-1997 (92) : premier 72%, dans les 5 86% | photos degradees 71%, 83%
+   a renforcer : Manette Nintendo 64 62% (24 photos), Saturn 67% (38 photos)
+GENERATION 1998-2004 (129) : premier 78%, dans les 5 85% | photos degradees 69%, 82%
+   a renforcer : Maracas Samba de Amigo 0% (3 photos), Dreamcast 67% (45 photos), Game Boy Advance 67% (19 photos), PSP 75% (38 photos)
+GENERATION 2005-2012 (149) : premier 74%, dans les 5 88% | photos degradees 68%, 85%
+   a renforcer : Wii U 0% (9 photos), Nintendo 3DS 67% (9 photos), PlayStation 3 73% (45 photos)
+GENERATION 2013-2030 (161) : premier 81%, dans les 5 94% | photos degradees 72%, 89%
+   a renforcer : Ouya 50% (12 photos), Steam Controller 67% (11 photos)
+VRAIES CARTOUCHES (21), modele image-texte, poids du titre 0 : premier 29%, dans les 5 52%
+VRAIES CARTOUCHES (21), modele image-texte, poids du titre 0.2 : premier 29%, dans les 5 52%
+VRAIES CARTOUCHES (21), modele image-texte, poids du titre 0.5 : premier 33%, dans les 5 52%
+VRAIES CARTOUCHES (21), modele image-texte, poids du titre 1 : premier 38%, dans les 5 52%
+VRAIES CARTOUCHES (21), modele image-texte, poids du titre 2 : premier 33%, dans les 5 57%
+    RATE Ducktales cartridge.jpg -> ['famicomdatarecorder', 'superuno', 'super8']
+    RATE CarnivaleCart.jpg -> ['neutopiaii', 'towertopplero', 'tetrisflash']
+    RATE Sonic & Knuckles Genesis Cartridge.jpg -> ['f16fighter', 'cruisnexotica', 'globaldefense']
+    RATE Donkey Kong Jr. no Sansuu Asobi (Donkey Kong Jr. Math) cartridge (1468 -> ['trackfield2', 'trackfield1', 'trackfield']
+    RATE Famicom 'Devil World' cartridge (5158740395).jpg -> ['beautythebeast', 'partymail', 'heavybarrel']
+    RATE Super-Famicom-Angelique-1994-Cartridge.jpg -> ['racerminiyonkujapancup', 'jissenniyakudatsutsumego', 'pacmanspecialcoloredition']
+    ok  Atari E.T. the Extra-Terrestrial Cartridge.png -> ['ettheextraterrestrial', 'extraterrestrials', 'ettheextraterrestrialdigitalcompanion']
+    ok  Cartucho de Atari 2600 del juego Championship Soccer con etiqueta.jpg -> ['championshipsoccer', 'championshipsoccersoccer', 'realsportssoccer']
+    ok  Cartucho de Atari 2600 del juego Championship Soccer.jpg -> ['championshipsoccersoccer', 'championshipsoccer', 'worldclasssoccer']
+    ok  Cartucho de Atari 2600 del juego Chopper Command con etiqueta.jpg -> ['choppercommand', 'choppercommandfsupercharger', 'chopperattack']
+    ok  Cartucho de Atari 2600 del juego Chopper Command.jpg -> ['choppercommand', 'choppercommandfsupercharger', 'commandconquer']
+    ok  Cartucho de Atari 2600 del juego Donkey Kong con etiqueta.jpg -> ['donkeykong', 'donkeykongoriginaledition', 'donkeykongclassics']
+    ok  Cartucho de Atari 2600 del juego Donkey Kong.jpg -> ['donkeykong', 'donkeykongclassics', 'donkeykongjunior']
+    ok  Cartucho de Atari 2600 del juego Keystone Kapers.jpg -> ['keystonekapers', 'finderskeepers', 'kaboom']
+    ok  Cartucho de Atari 2600 del juego Pitfall II con etiqueta.jpg -> ['pitfalliilostcaverns', 'davidcranespitfalliilostcaverns', 'pitfalliithelostcaverns']
+    ok  Cartucho de Atari 2600 del juego Pitfall II.jpg -> ['pitfalliilostcaverns', 'davidcranespitfalliilostcaverns', 'pitfalliithelostcaverns']
+    ok  Cartucho de Atari 2600 del juego Pitfall.jpg -> ['pitfallpitfallharrysjungleadventure', 'pitfall', 'pitfallthemayanadventure']
+    RATE Cartucho de Atari 2600 del juego Space Shuttle con etiqueta.jpg -> ['spaceshuttleajourneyintospace', 'spaceshuttleproject', 'shuttleorbiter']
+    RATE Cartucho de Atari 2600 del juego Space Shuttle.jpg -> ['spaceshuttleajourneyintospace', 'spaceshuttleproject', 'shuttleorbiter']
+    ok  Slot Machine for Atari 2600 video game cartridge (42238526850).jpg -> ['slotmachineslots', 'slotmachine', '32in121slotmachine']
+    RATE Action 52 Cartridge.png -> ['tennisinternationaledition', 'asteroids', 'atlantisii']
+couleur juste : 111/149 photos dont le titre donne la couleur
+sha256 ef14a954f3d57e1806666432bd9785004c1dc27100aa260eee0cb0f10a5de058 Xenova/siglip-base-patch16-224

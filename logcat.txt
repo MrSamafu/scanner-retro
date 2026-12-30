@@ -1,0 +1,60 @@
+12-30 04:45:23.982  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:23.982  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceSupportedFormats(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.588   523   551 I ActivityManager: Start proc 3521:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-30 04:45:24.867  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.867  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.867  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.895  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.895  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.895  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.908  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.908  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.908  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.932  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.932  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.932  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.968  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.968  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.968  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.986  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:24.986  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:24.986  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:25.024  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:25.024  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:25.024  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:25.051  2914  3292 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-30 04:45:25.051  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:25.051  2914  3292 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-30 04:45:25.556   461   461 I CameraService: CameraService::connect call (PID 2914 "fr.ganam.scanner", camera ID 1) and Camera API version 2
+12-30 04:45:25.585   461   461 I Camera2ClientBase: Camera 1: Opened. Client: fr.ganam.scanner (PID 2914, UID 10192)
+12-30 04:45:25.727  1669  1669 I AiAiEcho: AppFetcherImplV2 updateApps package:[fr.ganam.scanner], userId:[0], reason:[package is added.].
+12-30 04:45:26.299  3521  3668 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-30 04:45:28.106  3808  3808 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:45:28.150  3808  3808 I AndroidRuntime: Using default boot image
+12-30 04:45:28.176  3808  3808 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:45:28.332  3808  3808 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:45:28.452  3808  3808 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:45:29.718  3808  3808 D AndroidRuntime: Shutting down VM
+12-30 04:45:30.195  2914  2914 I chromium: [INFO:CONSOLE(44)] "[0;93m2026-12-30 04:45:30.193499 [W:onnxruntime:Default, cpuid_info.cc:91 LogEarlyWarning] Unknown CPU vendor. cpuinfo_vendor value: 0[m", source: https://appassets.androidplatform.net/ort-wasm-simd-threaded.mjs (44)
+12-30 04:45:30.321  1401  3926 I FontLog : Package fr.ganam.scanner has no metadata [CONTEXT service_id=132 ]
+12-30 04:45:31.098  1449  3374 I BlockstoreStorage: Clearing Blockstore Data for package fr.ganam.scanner [CONTEXT service_id=258 ]
+12-30 04:45:36.329  4311  4311 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:45:36.333  4311  4311 I AndroidRuntime: Using default boot image
+12-30 04:45:36.333  4311  4311 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:45:36.500  4311  4311 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:45:36.638  4311  4311 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:45:37.722  4311  4311 D AndroidRuntime: Shutting down VM
+12-30 04:45:44.382  4639  4639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:45:44.409  4639  4639 I AndroidRuntime: Using default boot image
+12-30 04:45:44.409  4639  4639 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:45:44.603  4639  4639 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:45:44.850  4639  4639 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:45:46.084  4639  4639 D AndroidRuntime: Shutting down VM
+12-30 04:45:52.229  4839  4839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:45:52.239  4839  4839 I AndroidRuntime: Using default boot image
+12-30 04:45:52.239  4839  4839 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:45:52.379  4839  4839 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:45:52.456  4839  4839 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:45:53.574  4839  4839 D AndroidRuntime: Shutting down VM
+12-30 04:45:55.618  1544  1544 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=fr.ganam.scanner fieldId=0 fieldName=null extras=null}, false)
+12-30 04:46:00.763  4417  5026 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e6b16

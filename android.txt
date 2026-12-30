@@ -1,0 +1,13 @@
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 4718 ms
+Starting: Intent { cmp=fr.ganam.scanner/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: fr.ganam.scanner/.MainActivity
+TotalTime: 4394
+WaitTime: 4395
+Complete
+base chargee apres 20 s
+base chargee : oui
