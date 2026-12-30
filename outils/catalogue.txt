@@ -22,11 +22,11 @@ C|SuperGrafx|NEC|PC Engine|1989|NEC PC Engine SuperGrafx console||
 C|Mega Drive|Sega||1988|Sega Mega Drive Genesis model 1 black console|Sega Mega Drive console;Sega Mega Drive;Sega Genesis Mod1;Sega Genesis|Vendue sous le nom Genesis en Amérique du Nord.
 C|Mega Drive II|Sega|Mega Drive|1993|Sega Mega Drive 2 Genesis model 2 square black console|Mega Drive 2;Mega Drive II;Sega Genesis Mod2;Genesis 2|
 C|Mega-CD|Sega|Mega Drive|1991|Sega Mega-CD Sega CD add-on|Sega Mega-CD|
-C|Mega Drive 32X|Sega|Mega Drive|1994|Sega 32X mushroom shaped add-on on a Mega Drive|Sega 32X|
+C|Mega Drive 32X|Sega|Mega Drive|1994|Sega 32X mushroom shaped add-on on a Mega Drive|Sega 32X;32X|
 C|Neo Geo AES|SNK||1990|SNK Neo Geo AES large black console|Neo Geo AES|
 C|Neo Geo CD|SNK||1994|SNK Neo Geo CD console||
-C|Super Nintendo|Nintendo||1990|Super Nintendo SNES PAL Super Famicom grey console with rounded shape|Super Famicom console;Super Famicom;SNES PAL|Le plastique jaunit souvent avec l'âge.
-C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|SNES console;Super Nintendo Entertainment System;SNES Mod1|
+C|Super Nintendo|Nintendo||1990|Super Nintendo SNES PAL Super Famicom grey console with rounded shape|Super Famicom console;Super Famicom;SNES PAL;Super Nintendo PAL;Super Nintendo Europe|Le plastique jaunit souvent avec l'âge.
+C|Super Nintendo (modèle américain)|Nintendo|Super Nintendo|1991|Super Nintendo SNES North American grey and purple angular console|SNES console;Super Nintendo Entertainment System;SNES Mod1;SNES Model 1;Super NES|
 C|Philips CD-i|Philips||1991|Philips CD-i player console|Philips CD-i|
 C|Amiga CD32|Commodore||1993|Commodore Amiga CD32 console||
 C|3DO|Panasonic / GoldStar||1993|Panasonic 3DO Interactive Multiplayer console|Panasonic 3DO|
@@ -76,7 +76,7 @@ C|Mega Drive Mini|Sega||2019|Sega Mega Drive Mini Genesis Mini console|Mega Driv
 C|Commodore 64|Commodore||1982|Commodore 64 beige home computer|Commodore 64 computer|
 C|ZX Spectrum|Sinclair||1982|Sinclair ZX Spectrum small black computer with rubber keys|ZX Spectrum|
 C|Amstrad CPC 464|Amstrad||1984|Amstrad CPC 464 computer with cassette deck and coloured keys|Amstrad CPC 464|
-C|Amstrad CPC 6128|Amstrad||1985|Amstrad CPC 6128 computer with disk drive|Amstrad CPC 6128|
+C|Amstrad CPC 6128;CPC 6128|Amstrad||1985|Amstrad CPC 6128 computer with disk drive|Amstrad CPC 6128|
 C|Thomson MO5|Thomson||1984|Thomson MO5 French home computer|Thomson MO5|Très répandu dans les écoles françaises.
 C|Atari ST|Atari||1985|Atari ST grey home computer|Atari 1040 ST|
 C|Amiga 500|Commodore||1987|Commodore Amiga 500 beige home computer|Amiga 500|
@@ -90,7 +90,7 @@ C|Game Boy Advance|Nintendo||2001|Nintendo Game Boy Advance horizontal handheld|
 C|Game Boy Advance SP|Nintendo|Game Boy Advance|2003|Nintendo Game Boy Advance SP folding clamshell handheld|Game Boy Advance SP|
 C|Game Boy Micro|Nintendo|Game Boy Advance|2005|Nintendo Game Boy Micro tiny handheld|Game Boy Micro|
 C|Atari Lynx|Atari||1989|Atari Lynx handheld console|Atari Lynx|
-C|Game Gear|Sega||1990|Sega Game Gear black handheld console|Sega Game Gear|Condensateurs souvent à remplacer : son faible ou image sombre.
+C|Game Gear|Sega||1990|Sega Game Gear black handheld console|Sega Game Gear;Game Gear|Condensateurs souvent à remplacer : son faible ou image sombre.
 C|Sega Nomad|Sega|Mega Drive|1995|Sega Nomad handheld console|Sega Nomad|
 C|TurboExpress / PC Engine GT|NEC|PC Engine|1990|NEC TurboExpress PC Engine GT handheld|TurboExpress|
 C|Neo Geo Pocket|SNK||1998|SNK Neo Geo Pocket Color handheld|Neo Geo Pocket|
@@ -120,10 +120,10 @@ A|Manette ColecoVision|Coleco|ColecoVision|1982|ColecoVision controller with num
 A|Manette NES|Nintendo|NES|1985|Nintendo NES rectangular controller with two red buttons|NES controller;NES gamepad|
 A|Manette NES Advantage|Nintendo|NES|1987|NES Advantage arcade stick|NES Advantage;Nintendo Advantage|
 A|Manette Famicom|Nintendo|Famicom|1983|Famicom red and gold rectangular controller|Famicom controller|
-A|Manette Master System|Sega|Master System|1985|Sega Master System control pad rectangular black with two buttons|Master System controller|
-A|Manette PC Engine|NEC|PC Engine|1987|PC Engine TurboGrafx-16 rectangular control pad|PC Engine controller|
-A|Manette Mega Drive 3 boutons|Sega|Mega Drive|1988|Sega Mega Drive Genesis three button black controller|Mega Drive controller;Mega Drive control pad;Genesis controller;Genesis 3 button|
-A|Manette Mega Drive 6 boutons|Sega|Mega Drive|1993|Sega Mega Drive Genesis six button controller|Mega Drive 6 button;Genesis 6 button;Six button pad|
+A|Manette Master System|Sega|Master System|1985|Sega Master System control pad rectangular black with two buttons|Master System controller;Master System control pad;Master System gamepad;SMS controller|
+A|Manette PC Engine|NEC|PC Engine|1987|PC Engine TurboGrafx-16 rectangular control pad|PC Engine controller;TurboGrafx controller;PC Engine pad;TurboPad|
+A|Manette Mega Drive 3 boutons|Sega|Mega Drive|1988|Sega Mega Drive Genesis three button black controller|Mega Drive controller;Mega Drive control pad;Genesis controller;Genesis 3 button;Genesis 3But;Mega Drive gamepad;Mega Drive pad|
+A|Manette Mega Drive 6 boutons|Sega|Mega Drive|1993|Sega Mega Drive Genesis six button controller|Mega Drive 6 button;Genesis 6 button;Six button pad;Genesis 6But;Mega Drive 6 buttons|
 A|Manette Super Nintendo|Nintendo|Super Nintendo|1990|Super Nintendo SNES controller with red yellow blue green buttons|SNES controller;Super Nintendo controller;Super Famicom controller|
 A|Manette Neo Geo AES (stick)|SNK|Neo Geo|1990|Neo Geo AES arcade stick controller|Neo Geo controller|
 A|Manette 3DO|Panasonic|3DO|1993|Panasonic 3DO controller|3DO controller|
@@ -132,7 +132,7 @@ A|Manette Saturn|Sega|Saturn|1994|Sega Saturn control pad with six buttons|Satur
 A|Manette Saturn 3D|Sega|Saturn|1996|Sega Saturn 3D control pad round analog controller|Saturn 3D controller|
 A|Manette PlayStation (sans sticks)|Sony|PlayStation|1994|original Sony PlayStation 1 grey digital controller without analog sticks|PlayStation controller|
 A|DualShock|Sony|PlayStation|1997|Sony DualShock PS1 grey controller with two analog sticks|DualShock|
-A|Manette Nintendo 64|Nintendo|Nintendo 64|1996|Nintendo 64 three-pronged controller|Nintendo 64 controller|Vérifier le jeu du stick analogique.
+A|Manette Nintendo 64|Nintendo|Nintendo 64|1996|Nintendo 64 three-pronged controller|Nintendo 64 controller;N64 controller|Vérifier le jeu du stick analogique.
 A|Manette Dreamcast|Sega|Dreamcast|1998|Sega Dreamcast white controller with VMU slot|Dreamcast controller|
 A|DualShock 2|Sony|PlayStation 2|2000|Sony DualShock 2 PS2 black controller|DualShock 2|
 A|Manette GameCube|Nintendo|GameCube|2001|Nintendo GameCube controller with green A button and yellow C stick|GameCube controller|

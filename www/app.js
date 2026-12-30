@@ -179,7 +179,8 @@ async function jaquettes(q, sv, seule) {
   const v = (await session.run({ x: new ort.Tensor('float32', a, [V.length, 3, 224, 224]) })).v.data;
   const m1 = uni(v.slice(0, D)), m2 = uni(v.slice(DIM, DIM + D)), p = projette(sv, 0), pt = projette(sv, 1), [f, lam] = seule ? games.cartouche : games.boite, l = [];
   // Trois avis : la jaquette vue par deux modeles, et le titre lu.
-  for (let i = 0; i < n; i++) l.push([(f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i] + lam * scal(pt, 0, JL, i * D, D) / JN[3][i]) / (1 + lam), i]);
+  const C = seule && new Set(games.consolesCartouche), hors = i => C && ![games.jeux[i][1]].flat().some(p => C.has(p));
+  for (let i = 0; i < n; i++) if (!hors(i)) l.push([(f * Math.max(scal(m1, 0, JM, i * D, D), scal(m2, 0, JM, i * D, D)) / JN[0][i] + (1 - f) * scal(p, 0, JS, i * D, D) / JN[1][i] + lam * scal(pt, 0, JL, i * D, D) / JN[3][i]) / (1 + lam), i]);
   l.sort((x, y) => y[0] - x[0]);
   const vu = new Set(), g = [];
   for (const h of l) {
@@ -190,7 +191,7 @@ async function jaquettes(q, sv, seule) {
   }
   // Titres lus sur la boite, pour les jeux dont on n'a pas la jaquette.
   const t = [];
-  for (let i = 0; i < games.textes.length; i++) t.push([scal(pt, 0, JT, i * D, D) / JN[2][i], i]);
+  for (let i = 0; i < games.textes.length; i++) if (!C || C.has(games.textes[i][1])) t.push([scal(pt, 0, JT, i * D, D) / JN[2][i], i]);
   t.sort((x, y) => y[0] - x[0]);
   return { v: Array.from(v.slice(0, DIM)), l: g, t: t.slice(0, 4) };
 }

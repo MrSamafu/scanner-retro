@@ -476,6 +476,35 @@ def fusion():
     cle = np.concatenate([cle, [norme(G[i]['t']) + '|' for i in wi]])
     tit = np.array([c.split('|')[0] for c in cle])
     plats = [{I[i]['p']} for i in ids] + [set(G[i]['P']) for i in wi]
+    # Images generiques : la meme image pour beaucoup de jeux differents ne permet d'en reconnaitre aucun.
+    Sn, Mn = nz(Sl - mu).astype('f4'), nz(M[:nL]).astype('f4')
+    pl = np.array([I[i]['p'] for i in ids])
+    generique = np.zeros(nL, bool)
+    for p in P:
+        J = np.where(pl == p)[0]
+        if len(J) < 5:
+            continue
+        ex = []
+        for a in range(0, len(J), 2000):
+            K = J[a:a + 2000]
+            pareil = (Sn[K] @ Sn[J].T > .96) & (Mn[K] @ Mn[J].T > .96)
+            for u, l in zip(K, pareil):
+                n = len(set(tit[J[l]]))
+                if n >= 4:
+                    generique[u] = True
+                    ex.append((n, I[ids[u]]['t']))
+        if len(ex) > 3:
+            dit(f'   images generiques {p} : {len(ex)} sur {len(J)}, ex.', sorted(ex, reverse=True)[:3])
+    ok = np.concatenate([~generique, np.ones(len(wi), bool)])
+    # Ces jeux restent proposes par leur titre.
+    perdus = [I[i] for i, g_ in zip(ids, generique) if g_]
+    dit(int(generique.sum()), 'jaquettes generiques retirees')
+    TP = T[len(X) + ids[generique]]
+    ids, wi_ = ids[~generique], wi
+    nL = len(ids)
+    M2, S, cle, tit = M2[ok], S[ok], cle[ok], tit[ok]
+    plats = [q for q, o_ in zip(plats, ok) if o_]
+    avecimage = {(t, p) for t, q in zip(tit, plats) for p in q}
     pos = {i: n for n, i in enumerate(ids)}
     # Epreuve equilibree : autant de jaquettes pour chaque generation, de la plus ancienne a la plus recente.
     os.makedirs(f'{B}/essai', exist_ok=True)
@@ -484,6 +513,7 @@ def fusion():
     for g, _ in GEN_L:
         L = sorted(e for e in deja if e in pos and GEN.get(I[e]['p']) == g)
         random.shuffle(L)
+        L = L[:110]
         reste = [int(i) for i in ids if GEN.get(I[i]['p']) == g and i not in set(L)]
         random.shuffle(reste)
         with ThreadPoolExecutor(8) as ex:
@@ -521,7 +551,15 @@ def fusion():
     wt, Vt = np.linalg.eigh(np.cov((T - mt).T.astype('f8')))
     Rt = Vt[:, ::-1][:, :D] * wt[::-1][:D] ** -.15
     nX = len(X)
-    T2 = nz((T[:nX] - mt) @ Rt).astype('f4')
+    vus = set()
+    gp = []
+    for n, x in enumerate(perdus):
+        c = (norme(x['t']), x['p'])
+        if c not in vus and c not in avecimage:
+            vus.add(c)
+            gp.append(n)
+    X = X + [{k: v_ for k, v_ in perdus[n].items() if k not in ('f', 'd')} for n in gp]
+    T2 = nz((np.concatenate([T[:nX], TP[gp]]) - mt) @ Rt).astype('f4')
     L2 = nz((np.concatenate([T[nX + ids]] + [z['WT'] for z in Z]) - mt) @ Rt).astype('f4')
     M2 = M2.astype('f4')
 
@@ -544,6 +582,9 @@ def fusion():
             b = [tit[x] == tit[y[j]] and I[E[j]]['p'] in plats[x] for x in c]
             r.append((b[0], any(b), any(tit[x] == tit[y[j]] for x in c)))
         return np.array(r)
+    # Une cartouche ne peut etre qu'un jeu de console a cartouches.
+    pasCart = np.array([not (q & CARTOUCHE) for q in plats])
+    A3['cartouche'][1][:, pasCart] -= 5
     regle = {}
     for sorte, K in (('boite', ('normale', 'difficile')), ('cartouche', ('cartouche',))):
         meilleur = None
@@ -572,6 +613,7 @@ def fusion():
         for p in P:
             sel = np.array([I[e]['p'] == p for e in E]) & (cart if k == 'cartouche' else True)
             if sel.sum() >= 5 and n[sel, 1].mean() < .85:
+                dit('      rates :', [(I[E[j]]['t'], tit[f[j].argmax()]) for j in np.where(sel)[0] if not n[j, 1]][:12])
                 dit(f'   faible : {p} {k} ({sel.sum()}) {n[sel, 1].mean():.0%} | titre {n[sel, 2].mean():.0%}')
     faux, juste, haut = [], [], []
     for k in ('normale', 'difficile'):
@@ -672,7 +714,7 @@ def fusion():
         r = [x['t'], i, x.get('r', ''), x.get('a', ''), x.get('ed', ''), x.get('dev', ''), x.get('g', '')]
         f = x.get('f')
         return r + ([f] if f else [])
-    json.dump(dict(plats=noms, depots=deps, dim=D, boite=regle['boite'], cartouche=regle['cartouche'], sur=round(sur, 3), peut=round(peut, 3), titres=round(float(titres), 2),
+    json.dump(dict(plats=noms, depots=deps, dim=D, boite=regle['boite'], cartouche=regle['cartouche'], consolesCartouche=[noms.index(p) for p in P if p in CARTOUCHE], sur=round(sur, 3), peut=round(peut, 3), titres=round(float(titres), 2),
                    zone=bz[1], pv=np.round(PV, 4).tolist(),
                    jeux=[rang(I[i]) for i in ids] + [rang(G[i]) for i in wi], textes=[rang(x) for x in X]),
               open('www/games.json', 'w'), ensure_ascii=False, separators=(',', ':'))
