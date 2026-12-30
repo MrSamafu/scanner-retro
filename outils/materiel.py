@@ -366,12 +366,12 @@ mi = V[app].mean(0)
 XA, YA = empile(app)
 X = V - mi  # centre : sans cela, quelques objets « attirent » toutes les photos
 res = {}
-for b in (.5, .7):
+for b in (.5,):  # .7 donne pareil
     W0 = poids(T, V, app, b)
     r = mesure(X[essai] @ W0.T, Y[essai])
     dit(f'photos {b:.2f} sans ajustement : top1 {r[0]:.0%} top5 {r[1]:.0%}')
     res[b, 0, 0] = (0, W0)
-    for lam in (1e-6, 1e-5):
+    for lam in (1e-6,):  # 1e-5 : un point de moins
         for nv, xa, ya in ((0, X[app], Y[app]), (1, XA - mi, YA)):
             W = affine(W0, xa, ya, lam)
             r, d = mesure(X[essai] @ W.T, Y[essai]), mesure((VE - mi) @ W.T, Y[essai])
@@ -481,55 +481,66 @@ def annee(i):
     return int(a) if a.isdigit() else 0
 
 
-SV = (VE - mi) @ W.T
-od = np.argsort(-SV, 1)
-for a, z in ((1970, 1983), (1984, 1987), (1988, 1993), (1994, 1997), (1998, 2004), (2005, 2012), (2013, 2030)):
-    k = np.array([types[i] in 'CA' and a <= annee(i) <= z for i in Y[essai]])
-    if k.any():
-        ye = Y[essai][k]
-        dit(f'GENERATION {a}-{z} ({k.sum()}) : premier {ok[k].mean():.0%}, dans les 5 {np.mean([y in x[:5] for y, x in zip(ye, o[k])]):.0%}'
-            f' | photos degradees {np.mean(od[k, 0] == ye):.0%}, {np.mean([y in x[:5] for y, x in zip(ye, od[k])]):.0%}')
-        c5 = collections.defaultdict(list)
-        for y_, x in zip(ye, o[k]):
-            c5[y_].append(y_ in x[:5])
-        dit('   a renforcer :', ', '.join(f'{noms[i]} {np.mean(v):.0%} ({int((Y == i).sum())} photos)' for i, v in sorted(c5.items(), key=lambda t: np.mean(t[1])) if np.mean(v) < .8))
+def par_generation():
+    SV = (VE - mi) @ W.T
+    od = np.argsort(-SV, 1)
+    for a, z in ((1970, 1983), (1984, 1987), (1988, 1993), (1994, 1997), (1998, 2004), (2005, 2012), (2013, 2030)):
+        k = np.array([types[i] in 'CA' and a <= annee(i) <= z for i in Y[essai]])
+        if k.any():
+            ye = Y[essai][k]
+            dit(f'GENERATION {a}-{z} ({k.sum()}) : premier {ok[k].mean():.0%}, dans les 5 {np.mean([y in x[:5] for y, x in zip(ye, o[k])]):.0%}'
+                f' | photos degradees {np.mean(od[k, 0] == ye):.0%}, {np.mean([y in x[:5] for y, x in zip(ye, od[k])]):.0%}')
+            c5 = collections.defaultdict(list)
+            for y_, x in zip(ye, o[k]):
+                c5[y_].append(y_ in x[:5])
+            dit('   a renforcer :', ', '.join(f'{noms[i]} {np.mean(v):.0%} ({int((Y == i).sum())} photos)' for i, v in sorted(c5.items(), key=lambda t: np.mean(t[1])) if np.mean(v) < .8))
 
-# Vraies cartouches : photos Wikimedia dont le titre nomme un jeu connu de la base.
-try:
-    J = json.load(open(os.path.join(WWW, 'games.json')))
-    lit = lambda f, t: np.fromfile(os.path.join(WWW, f), t)
-    D = J['dim']
-    js, jl = lit('js.bin', 'i1').reshape(-1, D).astype('f4'), lit('jl.bin', 'i1').reshape(-1, D).astype('f4')
-    jp = lit('jp.bin', '<f4')
-    nd = V.shape[1]
-    R0, R1 = jp[2 * nd:2 * nd + D * nd].reshape(D, nd), jp[2 * nd + D * nd:].reshape(D, nd)
-    colle = lambda s: re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
-    tj = [colle(g[0]) for g in J['jeux']]
-    longs = sorted({t for t in tj if len(t) >= 7}, key=len, reverse=True)
-    R_ = []
-    vuf = set()
-    for q in ('Game Boy cartridge', 'SNES cartridge', 'NES cartridge', 'Nintendo 64 cartridge', 'Mega Drive cartridge', 'Famicom cartridge', 'Atari 2600 cartridge',
-              'Super Famicom cartridge', 'Game Boy Advance cartridge', 'Sega Genesis cartridge', 'Master System cartridge', 'Game cartridge', 'Game Gear cartridge',
-              'ColecoVision cartridge', 'Intellivision cartridge', 'Neo Geo cartridge', 'Atari cartridge'):
-        for p in cherche({'marque': '', 'type': 'J'}, q, -1):
-            c = colle(re.sub(r'\.\w+$', '', p['t']))
-            t = next((t for t in longs if t in c), None)
-            if t and p['u'] not in vuf and re.search('cart|cassette|module', p['t'], re.I) and not re.search('pcb|board|inside|back|box', p['t'], re.I):
-                f = image(p)
-                if f:
-                    vuf.add(p['u'])
-                    R_.append((t, p['t'], f))
-    if R_:
-        vv = m.images([x[2] for x in R_])
-        a1, a2 = nz((vv - jp[:nd]) @ R0.T) @ nz(js).T, nz((vv - jp[nd:2 * nd]) @ R1.T) @ nz(jl).T
-        for lam in (0, .2, .5, 1, 2):
-            f = a1 + lam * a2
-            r = [list(dict.fromkeys(tj[k] for k in np.argsort(-l)[:40]))[:5] for l in f]
-            dit(f'VRAIES CARTOUCHES ({len(R_)}), modele image-texte, poids du titre {lam} : premier {np.mean([x[0] == t[0] for x, t in zip(r, R_)]):.0%}, dans les 5 {np.mean([t[0] in x for x, t in zip(r, R_)]):.0%}')
-        for t, x in zip(R_, r):
-            dit('   ', 'ok ' if t[0] in x else 'RATE', t[1][:70], '->', x[:3])
-except Exception as e:
-    dit('essai des vraies cartouches impossible :', repr(e)[:200])
+
+par_generation()
+
+
+def vraies_cartouches():
+    # Vraies cartouches : photos Wikimedia dont le titre nomme un jeu connu de la base.
+    try:
+        J = json.load(open(os.path.join(WWW, 'games.json')))
+        lit = lambda f, t: np.fromfile(os.path.join(WWW, f), t)
+        D = J['dim']
+        js, jl = lit('js.bin', 'i1').reshape(-1, D).astype('f4'), lit('jl.bin', 'i1').reshape(-1, D).astype('f4')
+        jp = lit('jp.bin', '<f4')
+        nd = V.shape[1]
+        R0, R1 = jp[2 * nd:2 * nd + D * nd].reshape(D, nd), jp[2 * nd + D * nd:].reshape(D, nd)
+        colle = lambda s: re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
+        tj = [colle(g[0]) for g in J['jeux']]
+        cc = set(J.get('consolesCartouche', []))
+        hors = np.array([not ({g[1]} if isinstance(g[1], int) else set(g[1])) & cc for g in J['jeux']])
+        longs = sorted({t for t in tj if len(t) >= 7}, key=len, reverse=True)
+        R_ = []
+        vuf = set()
+        for q in ('Game Boy cartridge', 'SNES cartridge', 'NES cartridge', 'Nintendo 64 cartridge', 'Mega Drive cartridge', 'Famicom cartridge', 'Atari 2600 cartridge',
+                  'Super Famicom cartridge', 'Game Boy Advance cartridge', 'Sega Genesis cartridge', 'Master System cartridge', 'Game cartridge', 'Game Gear cartridge',
+                  'ColecoVision cartridge', 'Intellivision cartridge', 'Neo Geo cartridge', 'Atari cartridge'):
+            for p in cherche({'marque': '', 'type': 'J'}, q, -1):
+                c = colle(re.sub(r'\.\w+$', '', p['t']))
+                t = next((t for t in longs if t in c), None)
+                if t and p['u'] not in vuf and re.search('cart|cassette|module', p['t'], re.I) and not re.search(r'pcb|board|inside|back|box|placa|bottom|left|right|top\.|\bwith\b|chip|HVC-001|controller|commodore|arcadia|memory|2001', p['t'], re.I):
+                    f = image(p)
+                    if f:
+                        vuf.add(p['u'])
+                        R_.append((t, p['t'], f))
+        if R_:
+            vv = m.images([x[2] for x in R_])
+            a1, a2 = nz((vv - jp[:nd]) @ R0.T) @ nz(js).T, nz((vv - jp[nd:2 * nd]) @ R1.T) @ nz(jl).T
+            for lam in (0, .2, .5, 1, 2):
+                f = a1 + lam * a2 - 5 * hors
+                r = [list(dict.fromkeys(tj[k] for k in np.argsort(-l)[:40]))[:5] for l in f]
+                dit(f'VRAIES CARTOUCHES ({len(R_)}), modele image-texte, poids du titre {lam} : premier {np.mean([x[0] == t[0] for x, t in zip(r, R_)]):.0%}, dans les 5 {np.mean([t[0] in x for x, t in zip(r, R_)]):.0%}')
+            for t, x in zip(R_, r):
+                dit('   ', 'ok ' if t[0] in x else 'RATE', t[1][:70], '->', x[:3])
+    except Exception as e:
+        dit('essai des vraies cartouches impossible :', repr(e)[:200])
+
+
+vraies_cartouches()
 
 # Couleur : description de l'objet dans chaque couleur, comparee a la moyenne des couleurs.
 gen = {'C': 'video game console', 'A': 'game controller'}

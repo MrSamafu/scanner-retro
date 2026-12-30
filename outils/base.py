@@ -68,6 +68,12 @@ MAUVAIS = re.compile(r'\((Beta|Proto|Demo|Sample|Pirate|Unl|Aftermarket|Taikenba
                      r'^Interactive Multi-Game|Action Replay|^Xploder|^GameShark|Magazine|Demo Disc|Demo CD', re.I)
 
 
+# Materiel, puces, utilitaires et programmes d'essai ranges parmi les jeux.
+PASJEU = re.compile(r'HuC6280|Brainfuck|Final Cartridge|1541 Ultimate|Philips NMS|Data ?Recorder|Controller Test|Test Cassette|Data ?Book|Nintendo Power Menu|'
+                    r'PAM System|Memory Dumps|Sample Program|Card-e\+|Diagnostic|System Test|Test Cartridge|Mobile Adapter|Super 8$|Ultimate II|^XBAND|SGB2?-CPU|'
+                    r'Dreamkey|Download Cartridge|PlayStation Underground|Dorimaga|Web Browser|Boot ?ROM', re.I)
+
+
 def dit(*a):
     print(*a, flush=True)
     os.makedirs('rapport', exist_ok=True)
@@ -490,16 +496,21 @@ def fusion():
             pareil = (Sn[K] @ Sn[J].T > .96) & (Mn[K] @ Mn[J].T > .96)
             for u, l in zip(K, pareil):
                 n = len(set(tit[J[l]]))
-                if n >= 4:
+                # Meme jeu traduit en plusieurs langues : on garde une image, de preference europeenne en anglais.
+                g_ = J[l]
+                chef = min(g_, key=lambda q: (not re.search('Europe|World', I[ids[q]].get('r', '')), 'USA' not in I[ids[q]].get('r', ''), q))
+                if n >= 4 and not (n <= 10 and u == chef):
                     generique[u] = True
                     ex.append((n, I[ids[u]]['t']))
         if len(ex) > 3:
             dit(f'   images generiques {p} : {len(ex)} sur {len(J)}, ex.', sorted(ex, reverse=True)[:3])
+    generique |= np.array([bool(PASJEU.search(I[i]['t'])) for i in ids])
     ok = np.concatenate([~generique, np.ones(len(wi), bool)])
     # Ces jeux restent proposes par leur titre.
-    perdus = [I[i] for i, g_ in zip(ids, generique) if g_]
+    garde_t = generique & np.array([not PASJEU.search(I[i]['t']) for i in ids])
+    perdus = [I[i] for i, g_ in zip(ids, garde_t) if g_]
     dit(int(generique.sum()), 'jaquettes generiques retirees')
-    TP = T[len(X) + ids[generique]]
+    TP = T[len(X) + ids[garde_t]]
     ids, wi_ = ids[~generique], wi
     nL = len(ids)
     M2, S, cle, tit = M2[ok], S[ok], cle[ok], tit[ok]
@@ -598,6 +609,21 @@ def fusion():
                     meilleur = (t, a, lam)
         regle[sorte] = meilleur[1:]
         dit('CHOIX', sorte, meilleur)
+
+    # Intrus : images qui sortent premieres a tort pour plusieurs photos sans rapport.
+    fauxp = collections.Counter()
+    for k, q in A3.items():
+        a, lam = regle['cartouche' if k == 'cartouche' else 'boite']
+        t = (a * q[0] + (1 - a) * q[1] + lam * q[2]).argmax(1)
+        for g_, h_ in {(int(t[j]), tit[y[j]]) for j in range(len(y)) if tit[t[j]] != tit[y[j]]}:
+            fauxp[g_] += 1
+    intrus = [i for i, n in fauxp.items() if n >= 3]
+    dit('intrus ecartes :', [(tit[i], sorted(plats[i])[0], fauxp[i]) for i in intrus])
+    for q in A3.values():
+        q[1][:, intrus] -= 5
+    S2[intrus] = 0
+    M2[intrus] = 0
+    L2[intrus] = 0
 
     def finale(k):
         a, lam = regle['cartouche' if k == 'cartouche' else 'boite']

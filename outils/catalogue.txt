@@ -76,7 +76,7 @@ C|Mega Drive Mini|Sega||2019|Sega Mega Drive Mini Genesis Mini console|Mega Driv
 C|Commodore 64|Commodore||1982|Commodore 64 beige home computer|Commodore 64 computer|
 C|ZX Spectrum|Sinclair||1982|Sinclair ZX Spectrum small black computer with rubber keys|ZX Spectrum|
 C|Amstrad CPC 464|Amstrad||1984|Amstrad CPC 464 computer with cassette deck and coloured keys|Amstrad CPC 464|
-C|Amstrad CPC 6128;CPC 6128|Amstrad||1985|Amstrad CPC 6128 computer with disk drive|Amstrad CPC 6128|
+C|Amstrad CPC 6128|Amstrad||1985|Amstrad CPC 6128 computer with disk drive|Amstrad CPC 6128;CPC 6128|
 C|Thomson MO5|Thomson||1984|Thomson MO5 French home computer|Thomson MO5|Très répandu dans les écoles françaises.
 C|Atari ST|Atari||1985|Atari ST grey home computer|Atari 1040 ST|
 C|Amiga 500|Commodore||1987|Commodore Amiga 500 beige home computer|Amiga 500|
