@@ -1,0 +1,180 @@
+Xbox                        0 jaquettes   1202 fiches Wikidata
+Xbox 360                    0 jaquettes   2219 fiches Wikidata
+Xbox One                    0 jaquettes   4742 fiches Wikidata
+Xbox Series                 0 jaquettes   4475 fiches Wikidata
+PlayStation                 0 jaquettes   2668 fiches Wikidata
+PlayStation 2               0 jaquettes   3372 fiches Wikidata
+PlayStation 3               0 jaquettes   2408 fiches Wikidata
+PlayStation 4               0 jaquettes   6835 fiches Wikidata
+PlayStation 5               0 jaquettes   4099 fiches Wikidata
+PSP                         0 jaquettes   1397 fiches Wikidata
+PS Vita                     0 jaquettes   1064 fiches Wikidata
+NES                         0 jaquettes   1303 fiches Wikidata
+Famicom Disk System         0 jaquettes    202 fiches Wikidata
+Super Nintendo              0 jaquettes   1549 fiches Wikidata
+Nintendo 64                 0 jaquettes    470 fiches Wikidata
+GameCube                    0 jaquettes    761 fiches Wikidata
+Wii                         0 jaquettes   1867 fiches Wikidata
+Wii U                       0 jaquettes    972 fiches Wikidata
+Nintendo Switch             0 jaquettes   7895 fiches Wikidata
+Game Boy                    0 jaquettes    617 fiches Wikidata
+Game Boy Color              0 jaquettes    524 fiches Wikidata
+Game Boy Advance            0 jaquettes   1192 fiches Wikidata
+Nintendo DS                 0 jaquettes   1897 fiches Wikidata
+Nintendo 3DS                0 jaquettes    927 fiches Wikidata
+Virtual Boy                 0 jaquettes     29 fiches Wikidata
+Pokémon mini                0 jaquettes      0 fiches Wikidata
+Master System               0 jaquettes    295 fiches Wikidata
+Mega Drive                  0 jaquettes   1096 fiches Wikidata
+Mega-CD                     0 jaquettes    185 fiches Wikidata
+32X                         0 jaquettes     50 fiches Wikidata
+Game Gear                   0 jaquettes    208 fiches Wikidata
+Saturn                      0 jaquettes    655 fiches Wikidata
+Dreamcast                   0 jaquettes    561 fiches Wikidata
+SG-1000                     0 jaquettes     46 fiches Wikidata
+PC Engine                   0 jaquettes    389 fiches Wikidata
+PC Engine CD                0 jaquettes      0 fiches Wikidata
+PC-FX                       0 jaquettes     29 fiches Wikidata
+Neo Geo                     0 jaquettes    127 fiches Wikidata
+Neo Geo CD                  0 jaquettes     49 fiches Wikidata
+Neo Geo Pocket              0 jaquettes      0 fiches Wikidata
+Neo Geo Pocket Color        0 jaquettes     37 fiches Wikidata
+WonderSwan                  0 jaquettes     52 fiches Wikidata
+WonderSwan Color            0 jaquettes      0 fiches Wikidata
+Atari 2600                  0 jaquettes    426 fiches Wikidata
+Atari 5200                  0 jaquettes     72 fiches Wikidata
+Atari 7800                  0 jaquettes     53 fiches Wikidata
+Atari Jaguar                0 jaquettes     64 fiches Wikidata
+Atari Lynx                  0 jaquettes     62 fiches Wikidata
+Atari ST                    0 jaquettes   1201 fiches Wikidata
+Amiga                       0 jaquettes   1956 fiches Wikidata
+Amiga CD32                  0 jaquettes     83 fiches Wikidata
+Commodore 64                0 jaquettes   2917 fiches Wikidata
+MSX                         0 jaquettes    662 fiches Wikidata
+3DO                         0 jaquettes    177 fiches Wikidata
+CD-i                        0 jaquettes    116 fiches Wikidata
+ColecoVision                0 jaquettes    136 fiches Wikidata
+Intellivision               0 jaquettes    105 fiches Wikidata
+reponses en erreur {}
+4183 articles Wikipedia, 16084 images de jaquette ; {'PlayStation 4': 2172, 'PlayStation 2': 2150, 'Nintendo Switch': 1796, 'Xbox 360': 1587, 'PlayStation 3': 1586, 'Commodore 64': 1529, 'PlayStation': 1478, 'Xbox One': 1389, 'Amiga': 1161, 'Nintendo DS': 1072, 'Wii': 1068, 'PlayStation 5': 1067, 'Xbox Series': 1035, 'NES': 945, 'Xbox': 932, 'Super Nintendo': 866, 'Mega Drive': 835, 'PSP': 818, 'Atari ST': 765, 'Game Boy Advance': 751, 'GameCube': 573, 'PS Vita': 438, 'Wii U': 419, 'MSX': 393, 'Dreamcast': 379, 'Game Boy': 373, 'Nintendo 3DS': 372, 'Saturn': 349, 'Nintendo 64': 343, 'Atari 2600': 332, 'Game Boy Color': 299, 'PC Engine': 265, 'Master System': 225, 'Game Gear': 139, 'Neo Geo': 119, 'Mega-CD': 112, 'ColecoVision': 83, '3DO': 82, 'Famicom Disk System': 76, 'Amiga CD32': 67, 'Atari 5200': 64, 'Intellivision': 60, 'Atari Jaguar': 53, 'Atari Lynx': 52, 'Atari 7800': 50, 'CD-i': 43, 'Neo Geo CD': 40, 'SG-1000': 36, '32X': 36, 'Virtual Boy': 24, 'Neo Geo Pocket Color': 20, 'WonderSwan': 20, 'PC-FX': 7}
+65649 jaquettes, 28807 titres sans jaquette, 59870 fiches completees
+16059 images Wikipedia
+65612 empreintes sur 65649 jaquettes ; 28807 titres sans jaquette
+   images generiques PlayStation : 62 sur 6789, ex. [(11, 'Walt Disneys Junglebogen - Groove Party'), (11, 'Walt Disneys Jungelboken - Groove Party'), (11, 'Walt Disneys Djungelboken - Groove Party')]
+   images generiques PlayStation 2 : 282 sur 7170, ex. [(36, 'Club Football 2005 - Tottenham Hotspur'), (36, 'Club Football 2005 - Real Madrid'), (36, 'Club Football 2005 - Rangers FC')]
+   images generiques PS Vita : 5 sur 1712, ex. [(6, 'Hakuouki - Zuisouroku - Omokagebana'), (6, 'Hakuouki - Yuugi Roku - Taishitachi no Daienkai'), (6, 'Hakuouki - Shinkai - Kaze no Shou')]
+   images generiques NES : 43 sur 3089, ex. [(15, 'Super Ver.9 - 3 in 1'), (15, 'Super Ver.8 - 4 in 1'), (15, 'Super Ver.7 - 4 in 1')]
+   images generiques Super Nintendo : 13 sur 2847, ex. [(12, 'XBAND'), (12, 'Super Game Boy SGB-CPU'), (12, 'Super Game Boy 2 SGB2-CPU')]
+   images generiques GameCube : 16 sur 1393, ex. [(5, 'Harry Potter y el prisionero de Azkaban'), (5, 'Harry Potter und der Gefangene von Askaban'), (5, 'Harry Potter en de gevangene van Azkaban')]
+   images generiques Wii : 13 sur 3946, ex. [(4, "Zack & Wiki - Quest for Barbaros' Treasure"), (4, 'Zack & Wiki - Barbarosui Bomul'), (4, 'Water Warfare')]
+   images generiques Wii U : 7 sur 424, ex. [(8, 'Monster Hunter Frontier GG - Premium Package'), (8, 'Monster Hunter Frontier G9 - Premium Package'), (8, 'Monster Hunter Frontier G7 - Premium Package')]
+   images generiques Game Boy : 7 sur 1643, ex. [(5, 'Mani 4 in 1 - Tetris + Alleyway + Yakuman + Tennis'), (5, 'Mani 4 in 1 - R-Type II + Saigo no Nindou + Ganso!! Yancha Maru + Shisenshou - Match-Mania'), (5, 'Mani 4 in 1 - Genki Bakuhatsu Gambaruger + Zettai Muteki Raijin-Oh + Zoids Densetsu + Miracle Adventure of Esparks - Ushinawareta Seiseki Perivron')]
+   images generiques Game Boy Color : 25 sur 1334, ex. [(6, 'Dragon Ball Z - Les Guerriers Legendaires'), (6, 'Dragon Ball Z - Legendary Super Warriors'), (6, 'Dragon Ball Z - Legendaere Superkaempfer')]
+   images generiques Game Boy Advance : 2256 sur 5002, ex. [(662, 'Memory Dumps - Animal Crossing-e'), (662, 'Doubutsu no Mori Card-e+ - Series 3 - 06-K012'), (662, 'Doubutsu no Mori Card-e+ - Series 3 - 06-K011')]
+   images generiques Nintendo DS : 67 sur 6091, ex. [(7, 'Tokuten Ryoku Gakushuu DS - Chuu 2 Suugaku'), (7, 'Tokuten Ryoku Gakushuu DS - Chuu 2 Eisuukoku Pack'), (7, 'Tokuten Ryoku Gakushuu DS - Chuu 2 Eigo')]
+   images generiques Nintendo 3DS : 5 sur 1779, ex. [(5, 'LEGO Star Wars - The Force Awakens'), (5, 'LEGO Star Wars - Il Risveglio della Forza'), (5, 'LEGO Star Wars - Force no Kakusei')]
+   images generiques Pokémon mini : 14 sur 34, ex. [(7, "Pokemon Party Mini - Slowking's Judge"), (7, 'Pokemon Party Mini - Rocket Start'), (7, 'Pokemon Party Mini - Ricochet Dribble')]
+   images generiques 32X : 6 sur 55, ex. [(7, 'Mars Sample Program - Texture Test'), (7, 'Mars Sample Program - Runlength Mode Test'), (7, 'Mars Sample Program - Pharaoh')]
+   images generiques Saturn : 9 sur 1605, ex. [(6, 'Aquazone - Desktop Life Option Disc Series 5 - False Rummy-Nose'), (6, 'Aquazone - Desktop Life Option Disc Series 4 - Clown Loach'), (6, 'Aquazone - Desktop Life Option Disc Series 3 - Blue Emperor')]
+   images generiques Dreamcast : 19 sur 1086, ex. [(11, 'Dorimaga GD Vol. 9'), (11, 'Dorimaga GD Vol. 8'), (11, 'Dorimaga GD Vol. 7')]
+   images generiques Atari ST : 30 sur 1598, ex. [(12, 'Dungeon master Data Disk 6 - Conflux v1.11'), (12, 'Dungeon master Data Disk 4 - Bennis Dungeon 1 - The Lair of Chaos'), (12, 'Dungeon Master v1.3')]
+   images generiques Amiga : 35 sur 3053, ex. [(8, 'Jet & Western European Tour Scenery Disk'), (8, 'Jet & Scenery Disk 9'), (8, 'Jet & Scenery Disk 12')]
+   images generiques Commodore 64 : 4 sur 2412, ex. [(5, 'Test Drive II - Supercars'), (5, 'Test Drive II - European Challenge'), (5, 'Test Drive II - California Challenge')]
+2962 jaquettes generiques retirees
+boite     mobile 0 titre 0 : 89% 100% | titre 100%
+boite     mobile 0 titre 0.1 : 89% 100% | titre 100%
+boite     mobile 0 titre 0.2 : 89% 100% | titre 100%
+boite     mobile 0 titre 0.35 : 88% 100% | titre 100%
+boite     mobile 0 titre 0.5 : 88% 100% | titre 100%
+boite     mobile 0 titre 0.8 : 86% 100% | titre 100%
+boite     mobile 0.25 titre 0 : 92% 100% | titre 100%
+boite     mobile 0.25 titre 0.1 : 92% 100% | titre 100%
+boite     mobile 0.25 titre 0.2 : 92% 100% | titre 100%
+boite     mobile 0.25 titre 0.35 : 91% 100% | titre 100%
+boite     mobile 0.25 titre 0.5 : 91% 100% | titre 100%
+boite     mobile 0.25 titre 0.8 : 89% 100% | titre 100%
+boite     mobile 0.5 titre 0 : 93% 100% | titre 100%
+boite     mobile 0.5 titre 0.1 : 93% 100% | titre 100%
+boite     mobile 0.5 titre 0.2 : 93% 100% | titre 100%
+boite     mobile 0.5 titre 0.35 : 92% 100% | titre 100%
+boite     mobile 0.5 titre 0.5 : 92% 100% | titre 100%
+boite     mobile 0.5 titre 0.8 : 91% 100% | titre 100%
+boite     mobile 0.7 titre 0 : 93% 100% | titre 100%
+boite     mobile 0.7 titre 0.1 : 93% 100% | titre 100%
+boite     mobile 0.7 titre 0.2 : 93% 100% | titre 100%
+boite     mobile 0.7 titre 0.35 : 92% 100% | titre 100%
+boite     mobile 0.7 titre 0.5 : 92% 100% | titre 100%
+boite     mobile 0.7 titre 0.8 : 91% 100% | titre 100%
+CHOIX boite (np.float64(1.9331168831168832), 0.5, 0.1)
+cartouche mobile 0 titre 0 : 59% 78% | titre 78%
+cartouche mobile 0 titre 0.1 : 59% 79% | titre 79%
+cartouche mobile 0 titre 0.2 : 59% 78% | titre 78%
+cartouche mobile 0 titre 0.35 : 60% 78% | titre 78%
+cartouche mobile 0 titre 0.5 : 59% 76% | titre 76%
+cartouche mobile 0 titre 0.8 : 56% 74% | titre 74%
+cartouche mobile 0.25 titre 0 : 68% 86% | titre 86%
+cartouche mobile 0.25 titre 0.1 : 68% 86% | titre 86%
+cartouche mobile 0.25 titre 0.2 : 68% 87% | titre 87%
+cartouche mobile 0.25 titre 0.35 : 68% 86% | titre 86%
+cartouche mobile 0.25 titre 0.5 : 65% 84% | titre 84%
+cartouche mobile 0.25 titre 0.8 : 62% 82% | titre 82%
+cartouche mobile 0.5 titre 0 : 78% 94% | titre 94%
+cartouche mobile 0.5 titre 0.1 : 79% 95% | titre 95%
+cartouche mobile 0.5 titre 0.2 : 79% 95% | titre 95%
+cartouche mobile 0.5 titre 0.35 : 78% 94% | titre 94%
+cartouche mobile 0.5 titre 0.5 : 75% 92% | titre 92%
+cartouche mobile 0.5 titre 0.8 : 69% 88% | titre 88%
+cartouche mobile 0.7 titre 0 : 77% 94% | titre 94%
+cartouche mobile 0.7 titre 0.1 : 79% 95% | titre 95%
+cartouche mobile 0.7 titre 0.2 : 81% 96% | titre 96%
+cartouche mobile 0.7 titre 0.35 : 79% 96% | titre 96%
+cartouche mobile 0.7 titre 0.5 : 79% 95% | titre 95%
+cartouche mobile 0.7 titre 0.8 : 71% 89% | titre 89%
+CHOIX cartouche (np.float64(1.7689530685920578), 0.7, 0.2)
+intrus ecartes : [(np.str_('spacemarauder'), 'Game Boy Color', 3), (np.str_('zaxxon'), 'Atari 2600', 3), (np.str_('gyruss'), 'Atari 2600', 3), (np.str_('powerpuffgirlsbattlehim'), 'Game Boy Color', 3), (np.str_('angryvideogamenerdkoboxing'), 'Atari 2600', 3), (np.str_('basketball'), 'Atari 2600', 3), (np.str_('takeshinochosenjo'), 'NES', 3), (np.str_('mortalkombatii'), 'NES', 3), (np.str_('sheepitupsecam'), 'Atari 2600', 3), (np.str_('labyrinth'), 'Atari 2600', 9), (np.str_('philipsnms1205'), 'MSX', 131), (np.str_('mikeyeldey95'), 'Mega Drive', 9), (np.str_('beatmania'), 'Game Boy Color', 3), (np.str_('nflblitz'), 'Game Boy Advance', 30), (np.str_('toystory'), 'Game Boy', 3), (np.str_('karaokestudiosenyoucassettevol2'), 'NES', 3), (np.str_('supermariousa'), 'NES', 3), (np.str_('foxandgoat'), 'Atari 2600', 5), (np.str_('topgun'), 'Atari 2600', 5), (np.str_('synthcart'), 'Atari 2600', 5), (np.str_('synthcart'), 'Atari 2600', 5), (np.str_('hudsonsofthuc6280'), 'PC Engine', 7), (np.str_('rampage'), 'Amiga', 5), (np.str_('remutelivingelectronics'), 'Game Boy', 8), (np.str_('zoop'), 'Game Gear', 3), (np.str_('gluf'), 'Mega Drive', 5), (np.str_('supervolleyball'), 'Mega Drive', 3), (np.str_('flashmastafirmware'), 'WonderSwan Color', 8), (np.str_('minerador'), 'Master System', 4), (np.str_('virtuafighter'), '32X', 4), (np.str_('iqmemoryteaser'), 'Atari 2600', 4), (np.str_('palhacos'), 'Master System', 3), (np.str_('lethalenforcers'), 'Mega Drive', 3)]
+GENERATION 1 annees 70-83   normale   (110) : premier 95%, dans les 5 98%, bon titre dans les 5 98%
+GENERATION 2 8 bits         normale   (110) : premier 95%, dans les 5 99%, bon titre dans les 5 99%
+GENERATION 3 16 bits        normale   (110) : premier 92%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 4 32-64 bits     normale   (110) : premier 97%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 5 annees 2000    normale   (110) : premier 93%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 6 2005-2012      normale   (110) : premier 92%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 7 recents        normale   (110) : premier 95%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 1 annees 70-83   difficile (110) : premier 95%, dans les 5 98%, bon titre dans les 5 98%
+GENERATION 2 8 bits         difficile (110) : premier 96%, dans les 5 99%, bon titre dans les 5 99%
+GENERATION 3 16 bits        difficile (110) : premier 93%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 4 32-64 bits     difficile (110) : premier 99%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 5 annees 2000    difficile (110) : premier 89%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 6 2005-2012      difficile (110) : premier 90%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 7 recents        difficile (110) : premier 94%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 1 annees 70-83   cartouche (110) : premier 87%, dans les 5 95%, bon titre dans les 5 95%
+GENERATION 2 8 bits         cartouche ( 89) : premier 81%, dans les 5 94%, bon titre dans les 5 94%
+GENERATION 3 16 bits        cartouche ( 48) : premier 90%, dans les 5 98%, bon titre dans les 5 98%
+GENERATION 4 32-64 bits     cartouche ( 10) : premier 70%, dans les 5 100%, bon titre dans les 5 100%
+GENERATION 5 annees 2000    cartouche ( 20) : premier 100%, dans les 5 100%, bon titre dans les 5 100%
+      rates : [('Space Marauder', np.str_('buraisenshicolor')), ('Dragon Warrior I & II', np.str_('barcodetaisenbardigun')), ('Dragon Quest Monsters 2 - Maruta no Fushigina Kagi - Iru no Bouken', np.str_('famicommini30sdgundamworldgachaponsenshiscramblewars'))]
+   faible : Game Boy Color cartouche (18) 83% | titre 83%
+seuils sur 0.53 (89% des photos, juste 95%) peut 0.37
+titre lu seul : 72% dans les 5
+Wikipedia seul 1 annees 70-83   (50) : premier 74%, dans les 5 88%
+Wikipedia seul 2 8 bits         (46) : premier 83%, dans les 5 91%
+Wikipedia seul 3 16 bits        (44) : premier 86%, dans les 5 93%
+Wikipedia seul 4 32-64 bits     (38) : premier 84%, dans les 5 84%
+Wikipedia seul 5 annees 2000    (44) : premier 95%, dans les 5 98%
+Wikipedia seul 6 2005-2012      (29) : premier 93%, dans les 5 97%
+Wikipedia seul 7 recents        (38) : premier 89%, dans les 5 97%
+plateforme devinee : 64% (au hasard 33%, 320 cas)
+plusieurs boites, seuil 0.3 : trouvees 88%, justes 62%
+plusieurs boites, seuil 0.35 : trouvees 88%, justes 63%
+plusieurs boites, seuil 0.4 : trouvees 88%, justes 66%
+plusieurs boites, seuil 0.45 : trouvees 88%, justes 70%
+plusieurs boites, seuil 0.5 : trouvees 88%, justes 71%
+plusieurs boites, seuil 0.55 : trouvees 87%, justes 72%
+plusieurs boites, seuil 0.6 : trouvees 86%, justes 72%
+CHOIX boites (0.7475276323443864, 0.55)
+jm.bin 20149 Ko
+js.bin 20149 Ko
+jt.bin 7974 Ko
+jl.bin 20149 Ko
+jp.bin 1579 Ko
+games.json 11638 Ko
+Conflict Vietnam : [('Xbox', 'USA', 'Eidos Interactive', '2004'), ('PlayStation 2', 'Europe', 'Eidos Interactive', '2004'), ('PlayStation 2', 'USA', 'Eidos Interactive', '2004')]
